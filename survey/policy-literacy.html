@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정책 리터러시 사전 설문 요약</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy:#1b2a4a; --navy2:#2c3e66; --gold:#c9a24a; --gold-soft:#f6efdc;
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1d2433; --sub:#5b6477; --line:#e3e7ef;
+  --a:#2f5bd3; --b:#1f9d8a; --c:#c9a24a; --d:#8a63d2; --e:#d1495b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;line-height:1.65;word-break:keep-all}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 48px}
+header.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:40px 0 64px}
+.hero .wrap{padding-bottom:0}
+.tag{display:inline-block;border:1px solid rgba(201,162,74,.7);color:var(--gold);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.hero h1{font-size:clamp(24px,5vw,34px);margin:14px 0 8px;line-height:1.3}
+.hero p.q{margin:0;color:#d6dcea;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px;color:#c4cbe0}
+.meta b{color:#fff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-40px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(27,42,74,.08)}
+.kpi .n{font-size:28px;font-weight:800;color:var(--navy)}
+.kpi .n small{font-size:15px;font-weight:600;color:var(--sub);margin-left:2px}
+.kpi .l{font-size:13px;color:var(--sub)}
+h2{font-size:21px;margin:40px 0 14px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--gold)}
+.lead{background:var(--navy);color:#fff;border-radius:16px;padding:20px 22px}
+.lead ol{margin:0;padding-left:20px}
+.lead li{margin:6px 0}
+.lead li b{color:var(--gold)}
+.bars{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 2px 8px rgba(27,42,74,.05)}
+.bar{display:grid;grid-template-columns:170px 1fr 72px;align-items:center;gap:12px;margin:10px 0}
+.bar .nm{font-weight:600;font-size:14px}
+.bar .tr{background:#eef1f6;border-radius:6px;height:14px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px}
+.bar .v{white-space:nowrap;font-size:14px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
+.bar .v b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.cat{background:var(--card);border-radius:16px;padding:20px 22px;margin:14px 0;border-top:5px solid var(--k);box-shadow:0 2px 8px rgba(27,42,74,.05)}
+.cat .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cat h3{margin:0;font-size:18px}
+.cat .cnt{font-size:13px;font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 12%,#fff);border-radius:99px;padding:2px 10px}
+.cat .sum{margin:8px 0 12px;color:var(--sub);font-size:15px}
+.quotes{display:grid;gap:8px}
+.quote{background:#f8f9fc;border-left:3px solid var(--k);border-radius:0 10px 10px 0;padding:9px 14px;font-size:14.5px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kw span{font-size:12.5px;background:#f0f2f7;color:#47506a;border-radius:6px;padding:2px 8px}
+.voices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.voice{background:var(--gold-soft);border:1px solid #ead9ad;border-radius:14px;padding:16px 18px}
+.voice .t{font-weight:700;font-size:15.5px;color:var(--navy);margin-bottom:6px}
+.voice .t i{font-style:normal;font-size:12px;font-weight:600;color:#9a7a2c;background:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.voice p{margin:0;font-size:14.3px}
+.voice .so{margin-top:8px;font-size:13px;color:#7a5f1f}
+.imp{background:var(--card);border-radius:16px;padding:6px 22px;box-shadow:0 2px 8px rgba(27,42,74,.05)}
+.imp .row{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.imp .row:last-child{border-bottom:0}
+.imp .no{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--gold);font-weight:800;display:flex;align-items:center;justify-content:center}
+.imp b{display:block;margin-bottom:2px}
+.imp span{font-size:14.3px;color:var(--sub)}
+.ex{font-size:13.5px;color:var(--sub);background:#eceff5;border-radius:12px;padding:14px 18px;margin-top:28px}
+.ex b{color:var(--ink)}
+footer{text-align:center;font-size:12px;color:#9aa2b4;padding:24px 0 8px}
+@media (max-width:640px){
+  .kpis{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .kpi{padding:12px}
+  .kpi .n{font-size:22px}
+  .bar{grid-template-columns:1fr 92px;gap:4px 10px}
+  .bar .nm{grid-column:1/-1}
+  .voices{grid-template-columns:1fr}
+  .cat,.lead,.bars{padding:16px}
+}
+@media print{body{background:#fff}.kpi,.cat,.bars,.imp{box-shadow:none;border:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">사전 설문 요약</span>
+    <h1>정책 리터러시 연수,<br>연수생은 무엇을 기대하나</h1>
+    <p class="q">문항: 「정책 리터러시에서 기대하는 것은 어떤 점인지 구체적으로 말씀해 주세요」</p>
+    <div class="meta"><span>연수 <b>2026. 12. 7.(월)~8.(화)</b></span><span>장소 <b>호텔스퀘어 안산</b></span><span>대상 <b>일반직 공무원(행정실장 중심)</b></span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis">
+    <div class="kpi"><div class="n">76<small>건</small></div><div class="l">전체 응답</div></div>
+    <div class="kpi"><div class="n">68<small>건</small></div><div class="l">분석 대상 응답</div></div>
+    <div class="kpi"><div class="n">47<small>%</small></div><div class="l">현장 적용·행정실 역할 기대</div></div>
+  </section>
+
+  <h2>한눈에 보기</h2>
+  <div class="lead">
+    <ol>
+      <li>가장 많은 기대는 <b>경기교육정책의 방향과 최신 동향 파악</b>(38%)</li>
+      <li>그러나 응답의 절반 가까이(47%)는 <b>“알고 끝”이 아닌 학교 현장 적용과 행정실의 역할</b>을 원함</li>
+      <li>소수지만 <b>AI 대전환·AX 행정혁신, 사례 중심 강의, 2027 전망</b> 등 구체적 주제 요청도 있음</li>
+    </ol>
+  </div>
+
+  <h2>기대 내용 분포</h2>
+  <div class="bars">
+    <div class="bar"><div class="nm">정책 방향·최신 동향 이해</div><div class="tr"><div class="fl" style="width:38%;background:var(--a)"></div></div><div class="v"><b>26</b>건 · 38%</div></div>
+    <div class="bar"><div class="nm">현장 적용·실무 연계</div><div class="tr"><div class="fl" style="width:28%;background:var(--b)"></div></div><div class="v"><b>19</b>건 · 28%</div></div>
+    <div class="bar"><div class="nm">행정실·실장의 역할</div><div class="tr"><div class="fl" style="width:19%;background:var(--c)"></div></div><div class="v"><b>13</b>건 · 19%</div></div>
+    <div class="bar"><div class="nm">직무 역량 향상</div><div class="tr"><div class="fl" style="width:10%;background:var(--d)"></div></div><div class="v"><b>7</b>건 · 10%</div></div>
+    <div class="bar"><div class="nm">특정 주제·방식 요청 등</div><div class="tr"><div class="fl" style="width:4%;background:var(--e)"></div></div><div class="v"><b>3</b>건 · 4%</div></div>
+    <p class="note">※ 분석 대상 68건 기준. 응답 하나에 여러 내용이 섞인 경우 중심 내용 하나로 분류.</p>
+  </div>
+
+  <h2>유형별 주요 의견</h2>
+
+  <article class="cat" style="--k:var(--a)">
+    <div class="hd"><h3>① 정책 방향·최신 동향 이해</h3><span class="cnt">26건</span></div>
+    <p class="sum">경기교육정책이 어디로 가는지, 무엇이 새로 바뀌었는지 큰 그림을 알고 싶다는 기대. 짧은 단어형 응답이 대부분</p>
+    <div class="quotes">
+      <div class="quote">교육정책의 추진 배경과 추진 현황, 앞으로의 방향을 공부하고 싶음</div>
+      <div class="quote">2027년 경기도교육청 정책의 방향과 전망을 알 수 있기를 기대</div>
+      <div class="quote">경기도교육청의 새로운 정책에 대한 이해와 공감</div>
+    </div>
+    <div class="kw"><span>정책 방향</span><span>최신 동향</span><span>정책 이해</span><span>새로운 경기교육</span><span>향후 정책</span></div>
+  </article>
+
+  <article class="cat" style="--k:var(--b)">
+    <div class="hd"><h3>② 현장 적용·실무 연계</h3><span class="cnt">19건</span></div>
+    <p class="sum">정책을 이해하는 데서 그치지 않고 내 학교, 내 업무에 어떻게 연결할지 방법을 원함. 서술형 응답 비중이 높음</p>
+    <div class="quotes">
+      <div class="quote">정책의 추진 배경과 핵심 방향을 명확히 이해하고, 학교 현장의 실무와 연결해 해석·적용하는 역량을 기르고 싶음</div>
+      <div class="quote">교육정책 변화를 학교에서 현실적으로 적용할 수 있는 방법 모색</div>
+      <div class="quote">정책에 대한 이해와 현장 적용을 위한 길라잡이 역할</div>
+    </div>
+    <div class="kw"><span>현장 적용</span><span>업무 연계</span><span>실현 가능성</span><span>실행 가능 영역</span></div>
+  </article>
+
+  <article class="cat" style="--k:var(--c)">
+    <div class="hd"><h3>③ 행정실·실장의 역할</h3><span class="cnt">13건</span></div>
+    <p class="sum">정책이 학교에 자리 잡는 과정에서 행정실이 무엇을 해야 하는지, 행정실장의 역할이 어떻게 달라지는지에 대한 관심</p>
+    <div class="quotes">
+      <div class="quote">학교 현장에 정책이 안착하는 과정에서 행정실이 어떤 역할을 해야 할지</div>
+      <div class="quote">편성된 교육과정과 연계해 행정실장이 학교에서 실제로 할 수 있는 역할과 구체적 실천 방안을 다뤄 주기를 기대</div>
+      <div class="quote">교육 대전환 시대, 행정실장의 역할을 배우고 싶음</div>
+    </div>
+    <div class="kw"><span>행정실 기능</span><span>실장 역할</span><span>교수학습 지원</span><span>정책 현장 서포터즈</span></div>
+  </article>
+
+  <article class="cat" style="--k:var(--d)">
+    <div class="hd"><h3>④ 직무 역량 향상</h3><span class="cnt">7건</span></div>
+    <p class="sum">연수가 개인의 업무 능력과 전문성 향상으로 이어지기를 바라는 기대</p>
+    <div class="quotes">
+      <div class="quote">정책 이해와 정책 연계 업무 역량 강화</div>
+      <div class="quote">나를 업그레이드하는 연수</div>
+    </div>
+  </article>
+
+  <h2>적지만 눈여겨볼 목소리</h2>
+  <div class="voices">
+    <div class="voice">
+      <div class="t">“교원 중심 정책, 행정실은?”<i>1건</i></div>
+      <p>바뀐 교육정책이 교육행정실에 미칠 직접적 영향이 궁금함. 정책이 교원 위주로 진행되는 것 같아 우려가 큼</p>
+      <div class="so">→ 정책 담당 부서의 행정실 관점 설명 요청</div>
+    </div>
+    <div class="voice">
+      <div class="t">“내년엔 무슨 일이 생길까”<i>1건</i></div>
+      <p>행정직으로서 정책을 어떻게 받아들이고 준비해야 할지, 걱정 반 기대 반. 내년 예상 트렌드를 알려 주면 좋겠음</p>
+      <div class="so">→ 2027 전망·준비 사항 요청</div>
+    </div>
+    <div class="voice">
+      <div class="t">AI 대전환과 AX 행정혁신<i>1건</i></div>
+      <p>단어 하나지만 유일하게 구체 주제를 지목한 응답. AI·디지털 전환에 대한 관심 확인</p>
+      <div class="so">→ AI 활용 행정 사례 다룰 필요</div>
+    </div>
+    <div class="voice">
+      <div class="t">정책과 사례 중심으로<i>1건</i></div>
+      <p>이론보다 실제 사례를 곁들인 연수 방식 요청</p>
+      <div class="so">→ 강의 방식에 대한 유일한 요청</div>
+    </div>
+    <div class="voice">
+      <div class="t">실행되고 효과 나는 해결책<i>1건</i></div>
+      <p>현장에서 실행하고 실제 효과가 발생하는 구체적인 해결 방안을 알려 달라는 요청</p>
+      <div class="so">→ “좋은 말” 말고 실행 수준의 내용 기대</div>
+    </div>
+    <div class="voice">
+      <div class="t">현장 대응력과 조직관리<i>1건</i></div>
+      <p>정책을 학교 여건에 맞게 적용하면서 행정실장의 현장 대응력과 조직관리 역량까지 키우고 싶음</p>
+      <div class="so">→ 리더(실장)로서의 관리 역량 관심</div>
+    </div>
+    <div class="voice">
+      <div class="t">학생 인성·안전한 교육환경<i>1건</i></div>
+      <p>경기교육 방향에 맞춰 학생 인성 발달과 안전한 교육환경을 행정실이 적극 지원할 방안 모색</p>
+      <div class="so">→ 시설·안전 등 행정실 고유 영역과 정책 연결</div>
+    </div>
+    <div class="voice">
+      <div class="t">솔직한 수강 동기<i>1건</i></div>
+      <p>내년도 사무관 시험 대비를 위해 수강한다는 응답</p>
+      <div class="so">→ 승진 준비 수요가 섞여 있음을 참고</div>
+    </div>
+  </div>
+
+  <h2>운영 참고 사항</h2>
+  <div class="imp">
+    <div class="row"><div class="no">1</div><div><b>정책 소개 + 행정실 적용을 한 세트로</b><span>정책 설명만으로는 절반 가까이 되는 기대(현장 적용·행정실 역할)를 채우기 어려움. 정책별로 “행정실에서는 무엇이 달라지나”를 짚어 주는 구성 필요</span></div></div>
+    <div class="row"><div class="no">2</div><div><b>사례와 실행 방법 중심</b><span>“구체적”, “실제”, “현실적”이라는 표현이 반복됨. 학교 행정실 실제 사례, 바로 쓸 수 있는 실천 방안 위주로</span></div></div>
+    <div class="row"><div class="no">3</div><div><b>2027 전망과 AI 전환 짚기</b><span>향후 정책·내년 트렌드·AX 행정혁신 요청에 대응해 다가올 변화와 준비 사항을 한 꼭지로</span></div></div>
+    <div class="row"><div class="no">4</div><div><b>교원 중심 정책에 대한 우려 해소</b><span>질의응답 등에서 정책 부서가 행정실 관점의 영향을 직접 설명하는 시간 마련 검토</span></div></div>
+  </div>
+
+  <div class="ex">
+    <b>분석에서 뺀 응답 8건</b> · 기호만 입력(“..”, “,”) 2건, 감사·응원 인사 4건(“하반기 정책연수 기획해 주셔서 고맙습니다” 등), 내용 없는 일반 응답 2건(“많은 것을 배우고 싶습니다”, “알찬 교육과정”)<br>
+    <b>별도 확인</b> · 숙소 배정 관련 개별 요청 1건은 담당자가 원문 확인(개인 정보라 이 페이지에는 싣지 않음)
+  </div>
+
+  <footer>율곡연수원 · 2026 정책 리터러시 연수 사전 설문 요약<br>Prompted by kidsreturn_79</footer>
+</main>
+</body>
+</html>
