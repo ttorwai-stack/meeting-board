@@ -49,10 +49,10 @@ select,input[type=text],input[type=date]{border:1px solid var(--line);background
 #grid{position:relative}
 /* sticky left */
 .row{display:flex;border-bottom:1px solid var(--line2)}
-.left{position:sticky;left:0;z-index:5;background:var(--panel);display:flex;border-right:2px solid var(--line);flex:none;width:774px}
+.left{position:sticky;left:0;z-index:5;background:var(--panel);display:flex;border-right:2px solid var(--line);flex:none;width:900px}
 .left>div{padding:0 6px;display:flex;align-items:center;border-right:1px solid var(--line2);overflow:hidden;white-space:nowrap}
 .c-no{width:44px;justify-content:center}.c-site{width:46px;justify-content:center}.c-cat{width:64px;justify-content:center;font-size:13px}.c-cat1{width:50px;justify-content:center;font-size:13px}
-.c-name{width:300px;font-weight:600}.c-gi{width:44px;justify-content:center}.c-pp{width:70px;justify-content:flex-end}
+.c-name{width:270px;font-weight:600}.c-team{width:78px;justify-content:center;font-size:13px}.c-o27{width:80px;justify-content:center}.c-team .ed,.c-o27 .ed{color:var(--sub);cursor:pointer;margin-left:3px;font-size:12px}.c-team .ed:hover,.c-o27 .ed:hover{color:var(--face)}.c-team.none,.c-o27.none{color:var(--sub);cursor:pointer}.c-gi{width:44px;justify-content:center}.c-pp{width:70px;justify-content:flex-end}
 .c-meth{width:92px;font-size:13px}.c-own{width:62px;justify-content:center}
 .c-name span{overflow:hidden;text-overflow:ellipsis}
 .lane{position:relative;flex:none}
@@ -101,11 +101,13 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
   <div class="grp seg" id="zoom"><button data-z="m">월</button><button data-z="w" class="on">주</button><button data-z="d">일</button></div>
   <div class="grp"><select id="fSite"><option value="">주관 전체</option><option>본원</option><option>안양</option></select>
   <select id="fCat2"><option value="">구분2 전체</option></select>
-  <select id="fOwn"><option value="">담당자 전체</option></select>
+  <select id="fOwn"><option value="">기존 담당 전체</option></select>
+  <select id="fTeam"><option value="">2027 팀 전체</option></select>
+  <select id="fOwn27"><option value="">2027 담당 전체</option></select>
   <input type="text" id="fQ" placeholder="과정명 찾기" size="12">
-  <select id="fSortK" title="정렬 기준"><option value="sheet">정렬: 표 순서</option><option value="first">정렬: 첫 운영일</option><option value="no">정렬: 연번</option><option value="site">정렬: 주관</option><option value="cat">정렬: 구분</option><option value="cat2">정렬: 구분2</option><option value="name">정렬: 과정명</option><option value="gi">정렬: 기수 수</option><option value="pp">정렬: 기수당 인원</option><option value="meth">정렬: 방법</option><option value="own">정렬: 담당자</option></select><button class="btn" id="bDir" title="오름/내림 바꾸기">▲</button>
+  <select id="fSortK" title="정렬 기준"><option value="sheet">정렬: 표 순서</option><option value="first">정렬: 첫 운영일</option><option value="no">정렬: 연번</option><option value="site">정렬: 주관</option><option value="cat">정렬: 구분</option><option value="cat2">정렬: 구분2</option><option value="name">정렬: 과정명</option><option value="gi">정렬: 기수 수</option><option value="pp">정렬: 기수당 인원</option><option value="meth">정렬: 방법</option><option value="own">정렬: 기존 담당</option><option value="team">정렬: 2027 팀</option><option value="own27">정렬: 2027 담당</option></select><button class="btn" id="bDir" title="오름/내림 바꾸기">▲</button>
   <select id="fMeth"><option value="">방법 전체</option><option>대면</option><option>혼합</option><option>비대면</option></select></div>
-  <div class="grp"><button class="btn" id="bBack" title="바로 전 보기로">◀ 뒤로</button><button class="btn" id="bAll">전체 보기</button><button class="btn" id="bLog">변경 기록</button><button class="btn" id="bXls">엑셀 내려받기</button>
+  <div class="grp"><button class="btn" id="bBack" title="바로 전 보기로">◀ 뒤로</button><button class="btn" id="bAll">전체 보기</button><button class="btn" id="bDuty">2027 담당 현황</button><button class="btn" id="bLog">변경 기록</button><button class="btn" id="bXls">엑셀 내려받기</button>
   <button class="btn" id="bTheme" title="화면 밝기">◐</button></div>
   <input type="text" id="fWho" placeholder="내 이름(기록용)" size="9"><span id="saving"></span>
   <div id="legend"><span><i style="background:var(--face)"></i>대면</span><span><i style="background:var(--non)"></i>비대면</span><span><i style="background:var(--mix)"></i>혼합</span><span><i style="background:var(--ext)"></i>외부 장소</span><span><i style="outline:2px solid var(--moved)"></i>엑셀과 달라진 기수</span><span><i style="background:repeating-linear-gradient(45deg,#999 0 3px,red 3px 5px)"></i>휴일·주말 걸림</span></div>
@@ -119,7 +121,7 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
 <div id="foot">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · 빈 곳 끌기 = 화면 이동 · 칸·머리글 클릭 = 좁혀 보기 · Prompted by kidsreturn_79</div>
 <script>
 // ---------- data ----------
-let COURSES=[], VER=0, WHO=localStorage.getItem('ysWho')||'';
+let COURSES=[], ROSTER=[], VER=0, WHO=localStorage.getItem('ysWho')||'';
 const HOL={'2027-01-01':'신정','2027-02-06':'설','2027-02-07':'설','2027-02-08':'설','2027-02-09':'설 대체','2027-03-01':'삼일절','2027-05-03':'노동절 대체','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'제헌절 대체','2027-08-15':'광복절','2027-08-16':'광복절 대체','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'개천절 대체','2027-10-09':'한글날','2027-10-11':'한글날 대체','2027-12-25':'성탄절','2027-12-27':'성탄절 대체'};
 const Y0=Date.UTC(2027,0,1), DAYS=365, CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 const di=s=>Math.round((Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-Y0)/864e5);
@@ -152,7 +154,7 @@ const perPeople=c=>Math.round((c.people||0)/Math.max(1,c.cohorts.length));
 const API_URL='https://script.google.com/macros/s/AKfycbx0Smzbb2ngLixN2Qro7XzqF4YMFsepF_frIU2XHOHWfgJEasezGJz33jiSR_W5C4uOzw/exec';
 const API=window.MOCK?{call:(fn,...a)=>window.MOCK[fn](...a)}:{call:async(fn,...a)=>{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args:a})}).then(x=>x.json());if(!r.ok)throw new Error(r.e);return r.r}};
 async function load(){
-  const r=await API.call('apiLoad'); COURSES=r.courses; VER=r.ver; fillFilters(); render();
+  const r=await API.call('apiLoad'); COURSES=r.courses; ROSTER=r.roster||[]; VER=r.ver; fillFilters(); render();
 }
 let saveQ=Promise.resolve();
 function save(c,co,oldSegs,why){
@@ -163,18 +165,21 @@ function save(c,co,oldSegs,why){
 }
 function setSaving(t){document.getElementById('saving').textContent=t}
 function toast(t){setSaving(t)}
-setInterval(async()=>{ try{const r=await API.call('apiVer'); if(r>VER&&!DRAG){const x=await API.call('apiLoad');COURSES=x.courses;VER=x.ver;render();setSaving('다른 사람 수정 반영됨');}}catch(e){} },15000);
+setInterval(async()=>{ try{const r=await API.call('apiVer'); if(r>VER&&!DRAG){const x=await API.call('apiLoad');COURSES=x.courses;ROSTER=x.roster||[];VER=x.ver;fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();setSaving('다른 사람 수정 반영됨');}}catch(e){} },15000);
 // ---------- filters ----------
 function fillFilters(){
   const s=new Set(),o=new Set(); COURSES.forEach(c=>{c.cat2&&s.add(c.cat2);c.owner&&o.add(c.owner)});
   const f=(id,set,lab)=>{const el=document.getElementById(id),v=el.value;el.innerHTML=`<option value="">${lab}</option>`+[...set].sort().map(x=>`<option>${x}</option>`).join('');el.value=v};
-  f('fCat2',s,'구분2 전체');f('fOwn',o,'담당자 전체');
+  f('fCat2',s,'구분2 전체');f('fOwn',o,'기존 담당 전체');
+  const t=new Set(ROSTER.map(r=>r[0]).filter(Boolean)),p=new Set(ROSTER.map(r=>r[1]));COURSES.forEach(c=>{c.team&&t.add(c.team);c.own27&&p.add(c.own27)});
+  f('fTeam',t,'2027 팀 전체');f('fOwn27',p,'2027 담당 전체');
+  [['fTeam','팀'],['fOwn27','담당']].forEach(([id,l])=>{const el=document.getElementById(id),v=el.value;el.insertAdjacentHTML('beforeend',`<option value="-">(${l} 미지정)</option>`);el.value=v});
 }
 // ---------- view state (filters / sort / drill-down) ----------
-let F={site:'',cat:'',cat2:'',own:'',meth:'',q:'',no:null,range:null}, SORT={key:'sheet',dir:1}, HIST=[];
-const SORTLAB={sheet:'표 순서',no:'연번',site:'주관',cat:'구분',cat2:'구분2',name:'과정명',gi:'기수',pp:'기수당 인원',meth:'방법',own:'담당자',first:'첫 운영일'};
+let F={site:'',cat:'',cat2:'',own:'',team:'',own27:'',meth:'',q:'',no:null,range:null}, SORT={key:'sheet',dir:1}, HIST=[];
+const SORTLAB={sheet:'표 순서',no:'연번',site:'주관',cat:'구분',cat2:'구분2',name:'과정명',gi:'기수',pp:'기수당 인원',meth:'방법',own:'기존 담당',team:'2027 팀',own27:'2027 담당',first:'첫 운영일'};
 function snap(){const w=document.getElementById('wrap');return {F:JSON.parse(JSON.stringify(F)),SORT:{...SORT},ZOOM,sl:w.scrollLeft,st:w.scrollTop}}
-function syncSel(){fSortK.value=SORT.key;bDir.textContent=SORT.dir>0?'▲':'▼';fSite.value=F.site;fCat2.value=F.cat2;fOwn.value=F.own;fMeth.value=F.meth;fQ.value=F.q}
+function syncSel(){fTeam.value=F.team;fOwn27.value=F.own27;fSortK.value=SORT.key;bDir.textContent=SORT.dir>0?'▲':'▼';fSite.value=F.site;fCat2.value=F.cat2;fOwn.value=F.own;fMeth.value=F.meth;fQ.value=F.q}
 function setView(patch,opt={}){HIST.push(snap());if(HIST.length>50)HIST.shift();
   if(patch.F)Object.assign(F,patch.F); if(patch.SORT)SORT=patch.SORT; if(patch.ZOOM){ZOOM=patch.ZOOM;localStorage.setItem('ysZoom',ZOOM);}
   syncSel();zoomBtns();render();const w=document.getElementById('wrap');
@@ -182,35 +187,36 @@ function setView(patch,opt={}){HIST.push(snap());if(HIST.length>50)HIST.shift();
 function back(){const h=HIST.pop();if(!h)return;F=h.F;SORT=h.SORT;ZOOM=h.ZOOM;syncSel();zoomBtns();render();const w=document.getElementById('wrap');w.scrollLeft=h.sl;w.scrollTop=h.st}
 bBack.onclick=back;
 fSortK.onchange=e=>setView({SORT:{key:e.target.value,dir:1}});bDir.onclick=()=>setView({SORT:{key:SORT.key,dir:-SORT.dir}});
-bAll.onclick=()=>setView({F:{site:'',cat:'',cat2:'',own:'',meth:'',q:'',no:null,range:null},SORT:{key:'sheet',dir:1}});
-[['fSite','site'],['fCat2','cat2'],['fOwn','own'],['fMeth','meth']].forEach(([id,k])=>document.getElementById(id).onchange=e=>setView({F:{[k]:e.target.value}}));
+bAll.onclick=()=>setView({F:{site:'',cat:'',cat2:'',own:'',team:'',own27:'',meth:'',q:'',no:null,range:null},SORT:{key:'sheet',dir:1}});
+[['fSite','site'],['fCat2','cat2'],['fOwn','own'],['fTeam','team'],['fOwn27','own27'],['fMeth','meth']].forEach(([id,k])=>document.getElementById(id).onchange=e=>setView({F:{[k]:e.target.value}}));
 document.getElementById('fQ').oninput=e=>{F.q=e.target.value;render()};
 function zoomBtns(){document.querySelectorAll('#zoom button').forEach(b=>b.classList.toggle('on',b.dataset.z==ZOOM))}
 document.querySelectorAll('#zoom button').forEach(b=>{b.onclick=()=>{
-  const wrap=document.getElementById('wrap');const mid=(wrap.scrollLeft+(wrap.clientWidth-774)/2)/PX[ZOOM];
+  const wrap=document.getElementById('wrap');const mid=(wrap.scrollLeft+(wrap.clientWidth-900)/2)/PX[ZOOM];
   ZOOM=b.dataset.z;localStorage.setItem('ysZoom',ZOOM);zoomBtns();render();
-  wrap.scrollLeft=mid*PX[ZOOM]-(wrap.clientWidth-774)/2;}});
+  wrap.scrollLeft=mid*PX[ZOOM]-(wrap.clientWidth-900)/2;}});
 zoomBtns();
 const firstDay=c=>Math.min(...c.cohorts.flatMap(k=>k.segs.map(g=>di(g[0]))));
 function courseMeths(c){return new Set(c.cohorts.map(co=>cohortMethod(c,co.k)))}
 function inRange(c,a,b){return c.cohorts.some(co=>co.segs.some(g=>di(g[0])<=b&&di(g[1])>=a))}
 function visible(){
   const q=F.q.trim();
-  let L=COURSES.filter(c=>(!F.site||c.site==F.site)&&(!F.cat||c.cat==F.cat)&&(!F.cat2||c.cat2==F.cat2)&&(!F.own||c.owner==F.own)&&(!F.meth||courseMeths(c).has(F.meth))
+  let L=COURSES.filter(c=>(!F.site||c.site==F.site)&&(!F.cat||c.cat==F.cat)&&(!F.cat2||c.cat2==F.cat2)&&(!F.own||c.owner==F.own)&&(!F.team||(F.team=='-'?!c.team:c.team==F.team))&&(!F.own27||(F.own27=='-'?!c.own27:c.own27==F.own27))&&(!F.meth||courseMeths(c).has(F.meth))
      &&(!q||c.name.includes(q)||String(c.no)==q)&&(F.no==null||c.no==F.no)&&(!F.range||inRange(c,F.range[0],F.range[1])));
   if(SORT.key!='sheet'){
-    const key={no:c=>c.no,site:c=>c.site,cat:c=>c.cat||'',cat2:c=>c.cat2||'',name:c=>c.name,gi:c=>c.cohorts.length,pp:c=>perPeople(c),meth:c=>c.method,own:c=>c.owner||'',first:c=>F.range?Math.min(...c.cohorts.flatMap(co=>co.segs.map(g=>di(g[1])>=F.range[0]?di(g[0]):9999))):firstDay(c)}[SORT.key];
+    const nok=c=>{const m=String(c.no).match(/^(\d+)(?:-(\d+))?/);return m?+m[1]+(m[2]?m[2]/100:0):0};
+    const key={no:nok,team:c=>c.team||'\uffff',own27:c=>c.own27||'\uffff',site:c=>c.site,cat:c=>c.cat||'',cat2:c=>c.cat2||'',name:c=>c.name,gi:c=>c.cohorts.length,pp:c=>perPeople(c),meth:c=>c.method,own:c=>c.owner||'',first:c=>F.range?Math.min(...c.cohorts.flatMap(co=>co.segs.map(g=>di(g[1])>=F.range[0]?di(g[0]):9999))):firstDay(c)}[SORT.key];
     L=[...L].sort((a,b)=>{const x=key(a),y=key(b);const r=(typeof x=='number'?x-y:String(x).localeCompare(String(y),'ko'));return (r||firstDay(a)-firstDay(b))*SORT.dir});
   }
   return L;
 }
 function renderChips(n){
   const ch=[];const add=(t,k)=>ch.push(`<span class="chip" data-clear="${k}">${t}<b>×</b></span>`);
-  if(F.site)add('주관: '+F.site,'site');if(F.cat)add('구분: '+F.cat,'cat');if(F.cat2)add('구분2: '+F.cat2,'cat2');if(F.own)add('담당: '+F.own,'own');if(F.meth)add('방법: '+F.meth,'meth');
+  if(F.site)add('주관: '+F.site,'site');if(F.cat)add('구분: '+F.cat,'cat');if(F.cat2)add('구분2: '+F.cat2,'cat2');if(F.own)add('기존 담당: '+F.own,'own');if(F.team)add('2027 팀: '+(F.team=='-'?'미지정':F.team),'team');if(F.own27)add('2027 담당: '+(F.own27=='-'?'미지정':F.own27),'own27');if(F.meth)add('방법: '+F.meth,'meth');
   if(F.q)add('찾기: '+F.q,'q');if(F.no!=null)add('과정: '+F.no+'번','no');
   if(F.range)add('기간: '+md(ds(F.range[0]))+(F.range[1]!=F.range[0]?'~'+md(ds(F.range[1])):'')+' 에 운영하는 과정','range');
   if(SORT.key!='sheet')add('정렬: '+SORTLAB[SORT.key]+(SORT.dir>0?' ▲':' ▼'),'sort');
-  chips.innerHTML=`<b>${n}개 과정</b> `+(ch.join('')||'<span class="hint">칸을 눌러 좁혀 보기: 주관·구분·구분2·방법·담당 → 그것만 / 과정명 → 그 과정만 / 머리글의 월·주·일 → 그 기간 과정만 확대 / 머리글 제목 → 정렬 / 빈 곳 끌기 → 화면 이동</span>');
+  chips.innerHTML=`<b>${n}개 과정</b> `+(ch.join('')||'<span class="hint">칸을 눌러 좁혀 보기: 주관·구분·구분2·담당·2027 팀·2027 담당(✎ = 지정) → 그것만 / 과정명 → 그 과정만 / 머리글의 월·주·일 → 그 기간 과정만 확대 / 머리글 제목 → 정렬 / 빈 곳 끌기 → 화면 이동</span>');
   chips.querySelectorAll('[data-clear]').forEach(el=>el.onclick=()=>{const k=el.dataset.clear;
     if(k=='sort')setView({SORT:{key:'sheet',dir:1}});else if(k=='no'||k=='range')setView({F:{[k]:null}});else setView({F:{[k]:''}});});
 }
@@ -222,7 +228,8 @@ function warnings(){
   const W=[];
   COURSES.forEach(c=>c.cohorts.forEach(co=>{const b=badDays(c,co); if(b.length) W.push({c,co,t:`${b.map(i=>md(ds(i))+(HOL[ds(i)]?'('+HOL[ds(i)]+')':'(주말)')).join(', ')}에 걸림`})}));
   // same owner overlap
-  const by={};COURSES.forEach(c=>{if(c.long||!c.owner)return;(by[c.owner]=by[c.owner]||[]).push(c)});
+  const eo=c=>c.own27||c.owner;
+  const by={};COURSES.forEach(c=>{if(c.long||!eo(c))return;(by[eo(c)]=by[eo(c)]||[]).push(c)});
   Object.entries(by).forEach(([o,cs])=>{
     const day={};cs.forEach(c=>c.cohorts.forEach(co=>cohortDays(co).forEach(i=>{(day[i]=day[i]||[]).push(c.no+'번 '+(c.cohorts.length>1?CIRC[co.k-1]:''))})));
     const seen=new Set();
@@ -255,10 +262,10 @@ function renderStats(W){
 // ---------- render ----------
 let LEFTW=0, DRAG=null, SEL=null;
 function render(){
-  const px=PX[ZOOM], W=DAYS*px, L=visible(), warn=warnings(); renderStats(warn); renderChips(L.length);
+  const px=PX[ZOOM], W=DAYS*px, L=visible(), warn=warnings(); renderStats(warn); renderChips(L.length); setTimeout(fitWrap);
   const g=document.getElementById('grid'); document.documentElement.style.setProperty('--rh',RH+'px');
   const sh=(k,cls,t)=>`<div class="${cls}" data-sort="${k}" title="눌러 정렬 (다시 누르면 반대로)">${t}${SORT.key==k?(SORT.dir>0?' ▲':' ▼'):''}</div>`;
-  const leftH=sh('no','c-no','연번')+sh('site','c-site','주관')+sh('cat','c-cat1','구분')+sh('cat2','c-cat','구분2')+sh('name','c-name','과정명')+sh('gi','c-gi','기수')+sh('pp','c-pp','기수당')+sh('meth','c-meth','방법')+sh('own','c-own','담당');
+  const leftH=sh('no','c-no','연번')+sh('site','c-site','주관')+sh('cat','c-cat1','구분')+sh('cat2','c-cat','구분2')+sh('name','c-name','과정명')+sh('gi','c-gi','기수')+sh('pp','c-pp','기수당')+sh('meth','c-meth','방법')+sh('own','c-own','기존 담당')+sh('team','c-team','2027 팀')+sh('own27','c-o27','2027 담당');
   let h='';
   // header rows
   const months=[...Array(12)].map((_,m)=>[di(`2027-${String(m+1).padStart(2,'0')}-01`),m]);
@@ -312,10 +319,10 @@ function render(){
         const txt=ZOOM=='m'?(w>16?lab:''):(lab+(w>44?' '+md(sg[0])+(sg[1]!=sg[0]?'~'+(+sg[1].slice(8)):''):''));
         bars+=`<div class="bar ${cls} ${moved?'moved':''} ${bad?'bad':''} ${SEL&&SEL[0]==c.no&&(','+ks+',').includes(','+SEL[1]+',')?'sel':''}" data-no="${c.no}" data-k="${co.k}" data-ks="${ks}" data-si="${si}" style="top:${top}px;left:${a*px}px;width:${Math.max(w,4)}px">${c.long?c.name.replace(/\s*\(.*$/,'')+' '+md(sg[0])+'~'+md(sg[1]):txt}</div>`});
     });
-    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${c.site}" title="${c.site}만 보기">${c.site}</div><div class="c-cat1" data-f="cat" data-v="${c.cat||''}" title="${c.cat}만 보기">${c.cat||''}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${c.cat2}" title="${c.cat2}만 보기"`:''}>${c.cat2||''}</div><div class="c-name" data-no="${c.no}" title="${c.name} — 눌러서 이 과정 날짜만 보기"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own" data-f="own" data-v="${c.owner}" title="${c.owner} 담당만 보기">${c.owner}</div></div><div class="lane" style="width:${W}px">${bars}</div></div>`;
+    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${c.site}" title="${c.site}만 보기">${c.site}</div><div class="c-cat1" data-f="cat" data-v="${c.cat||''}" title="${c.cat}만 보기">${c.cat||''}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${c.cat2}" title="${c.cat2}만 보기"`:''}>${c.cat2||''}</div><div class="c-name" data-no="${c.no}" title="${c.name} — 눌러서 이 과정 날짜만 보기"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own" data-f="own" data-v="${c.owner}" title="기존 담당 ${c.owner}만 보기">${c.owner}</div>${c.team?`<div class="c-team" data-f="team" data-v="${c.team}" title="${c.team}만 보기">${c.team}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-team none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}${c.own27?`<div class="c-o27" data-f="own27" data-v="${c.own27}" title="${c.own27} 담당만 보기">${c.own27}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-o27 none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}</div><div class="lane" style="width:${W}px">${bars}</div></div>`;
   });
   g.innerHTML=h+`<div style="position:relative">${`<div style="position:absolute;top:0;bottom:0;left:${LEFTW}px;width:${W}px;pointer-events:none">${bg}</div>`}${rows}</div>`;
-  g.style.width=(774+W)+'px';
+  g.style.width=(900+W)+'px';
   LEFTW=g.querySelector('.left').offsetWidth;
   const bgl=g.lastChild.firstChild; bgl.style.left=LEFTW+'px';
 }
@@ -371,25 +378,27 @@ window.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',()=>{ if(PAN){PAN=null;document.body.classList.remove('panning');setTimeout(()=>PANNED=false,0);} });
 function spanOf(c){const a=firstDay(c),b=Math.max(...c.cohorts.flatMap(k=>k.segs.map(g=>di(g[1]))));return [a,b]}
 function focusCourse(no){
-  const c=find(no); const [a,b]=spanOf(c);
+  const c=find(no); side.dataset.kind='course'; const [a,b]=spanOf(c);
   const z=c.long?'w':(b-a<=45?'d':'w');
   setView({F:{no:c.no},ZOOM:z},{day:a,top:0});
   openSide(`${c.no}. ${c.name}`,`<div class="muted">${c.site} · ${c.cat||''}${c.cat2?' · '+c.cat2:''} · ${c.method} · ${c.place||''} · 기수당 ${perPeople(c)}명 · ${c.owner}</div>`+
     c.cohorts.map(co=>{const moved=JSON.stringify(co.segs)!=JSON.stringify(co.orig),bad=badDays(c,co);
-      return `<div class="item" style="cursor:pointer" onclick="jumpCo(${c.no},${co.k})"><b>${c.cohorts.length>1?(CIRC[co.k-1]||co.k)+' ':''}${segText(co)}</b> <small>${cohortMethod(c,co.k)}</small>`+
+      return `<div class="item" style="cursor:pointer" onclick="jumpCo('${c.no}',${co.k})"><b>${c.cohorts.length>1?(CIRC[co.k-1]||co.k)+' ':''}${segText(co)}</b> <small>${cohortMethod(c,co.k)}</small>`+
       (moved?`<br><small style="color:var(--moved)">엑셀 원래: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</small>`:'')+
       (bad.length?`<br><small style="color:var(--warn)">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</small>`:'')+`</div>`}).join('')+
+    `<div class="item">2027 담당: <b>${c.team||'팀 미지정'} · ${c.own27||'담당 미지정'}</b> <button class="btn" style="padding:1px 8px;font-size:13px" onclick="openAssign(find('${c.no}'))">지정·바꾸기</button></div>`+
     `<div class="muted" style="margin-top:8px">항목을 누르면 그 기수로 이동합니다. 날짜를 고치려면 막대를 누르세요.</div>`);
 }
 function jumpCo(no,k){const c=find(no),co=c.cohorts.find(x=>x.k==k);SEL=[no,k];render();wrapEl.scrollLeft=Math.max(0,di(co.segs[0][0])*PX[ZOOM]-40)}
 grid.addEventListener('click',e=>{
   if(PANNED) return;
+  const as=e.target.closest('[data-asg]'); if(as){openAssign(find(as.dataset.asg));return}
   const so=e.target.closest('[data-sort]');
   if(so){const k=so.dataset.sort;setView({SORT:SORT.key==k?(SORT.dir>0?{key:k,dir:-1}:{key:'sheet',dir:1}):{key:k,dir:1}});return}
   const f=e.target.closest('.row .left [data-f]');
   if(f){const k=f.dataset.f,v=f.dataset.v;setView({F:{[k]:F[k]==v?'':v}},{top:0});return}
   const nm=e.target.closest('.row .c-name');
-  if(nm){const no=+nm.dataset.no; if(F.no==no){setView({F:{no:null}});closeSide();} else focusCourse(no); return}
+  if(nm){const no=nm.dataset.no; if(F.no==no){setView({F:{no:null}});closeSide();} else focusCourse(no); return}
   const hc=e.target.closest('.hcell[data-a]');
   if(hc){const a=+hc.dataset.a,b=+hc.dataset.b;
     const z=b-a>=20?'w':'d';
@@ -427,11 +436,59 @@ function openEdit(c,co){
     dlg.close();render();};
   dlg.showModal();
 }
+
+// ---------- 2027 담당 지정·현황 ----------
+function teamOf(name){const r=ROSTER.find(x=>x[1]==name);return r?r[0]:''}
+function openAssign(c){
+  const vis=visible();
+  dT.textContent=`2027 담당 지정 — ${c.no}. ${c.name}`;
+  const teams=[...new Set(ROSTER.map(r=>r[0]).concat(COURSES.map(x=>x.team)).filter(Boolean))].sort();
+  const ppl=[...new Set(ROSTER.map(r=>r[1]).concat(COURSES.map(x=>x.own27)).filter(Boolean))].sort();
+  dB.innerHTML=`<div class="muted">기존 담당: ${c.owner||'-'}</div>
+   <div class="segline">담당 팀 <input type="text" id="aTeam" list="dlTeam" value="${c.team||''}" size="14"><datalist id="dlTeam">${teams.map(t=>`<option value="${t}">`).join('')}</datalist></div>
+   <div class="segline">담당자 <input type="text" id="aOwn" list="dlOwn" value="${c.own27||''}" size="14"><datalist id="dlOwn">${ppl.map(t=>`<option value="${t}">${teamOf(t)}</option>`).join('')}</datalist> <span class="muted">명단에 있는 이름을 고르면 팀이 자동으로 채워집니다</span></div>
+   ${vis.length>1&&vis.includes(c)?`<label class="segline"><input type="checkbox" id="aAll"> 지금 화면에 보이는 ${vis.length}개 과정 모두 같은 담당으로</label>`:''}`;
+  aOwn.oninput=()=>{const t=teamOf(aOwn.value.trim());if(t)aTeam.value=t};
+  dF.innerHTML=`<button class="btn" id="aClr">비우기</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
+  aClr.onclick=()=>{aTeam.value='';aOwn.value=''};
+  dNo.onclick=()=>dlg.close();
+  dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.trim();const all=document.getElementById('aAll');
+    const L=all&&all.checked?vis:[c];
+    setSaving('저장 중…');
+    L.forEach(x=>{if(x.team==t&&x.own27==o)return;x.team=t;x.own27=o;saveQ=saveQ.then(()=>API.call('apiAssign',x.no,t,o,WHO||'이름 없음')).then(r=>{VER=r.ver;setSaving('저장됨 '+new Date().toTimeString().slice(0,5))}).catch(e=>setSaving('저장 실패: '+e.message))});
+    dlg.close();fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();};
+  dlg.showModal();
+}
+function showDuty(){
+  const by={};const tot={c:0,k:0,p:0};
+  COURSES.forEach(c=>{const t=c.team||'(팀 미지정)',o=c.own27||'(담당 미지정)';by[t]=by[t]||{};const x=by[t][o]=by[t][o]||{c:0,k:0,p:0,f:0,days:new Set(),list:[]};
+    x.c++;x.k+=c.cohorts.length;x.p+=c.people||0;x.list.push(c);if(!c.long)c.cohorts.forEach(co=>cohortDays(co).forEach(d=>x.days.add(d)))});
+  ROSTER.forEach(([t,o])=>{t=t||'(팀 미지정)';by[t]=by[t]||{};by[t][o]=by[t][o]||{c:0,k:0,p:0,days:new Set(),list:[]}});
+  const order=[...Object.keys(by)].sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko'));
+  const none=COURSES.filter(c=>!c.own27).length;
+  let h=`<div class="muted">2027 담당이 정해지지 않은 과정 <b style="color:var(--warn)">${none}</b>개 · 이름을 누르면 그 사람 과정만, 팀 이름을 누르면 그 팀 과정만 봅니다.</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px"><tr style="border-bottom:2px solid var(--line)"><th style="text-align:left">팀 / 담당자</th><th>과정</th><th>기수</th><th>계획인원</th><th title="장기 과정 제외, 운영하는 날 수">운영일</th></tr>`;
+  order.forEach(t=>{const ps=by[t];const s=Object.values(ps).reduce((a,x)=>({c:a.c+x.c,k:a.k+x.k,p:a.p+x.p}),{c:0,k:0,p:0});
+    h+=`<tr style="background:var(--line2);font-weight:800"><td><a href="#" data-dt="${t}">${t}</a></td><td align="center">${s.c}</td><td align="center">${s.k}</td><td align="right">${s.p.toLocaleString()}</td><td></td></tr>`;
+    Object.keys(ps).sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko')).forEach(o=>{const x=ps[o];
+      h+=`<tr style="border-bottom:1px solid var(--line2)"><td style="padding-left:14px"><a href="#" data-dt="${t}" data-do="${o}">${o}</a></td><td align="center">${x.c}</td><td align="center">${x.k}</td><td align="right">${x.p.toLocaleString()}</td><td align="center">${x.days.size||''}</td></tr>`})});
+  h+=`</table>
+  <h4 style="margin:18px 0 4px">팀·담당자 명단</h4><div class="muted">한 줄에 한 명, "팀 이름" (예: 연수1팀 홍길동). 여기 적은 이름은 담당 지정 때 고를 수 있고, 고르면 팀이 자동으로 채워집니다.</div>
+  <textarea id="rosterT" style="width:100%;height:160px;margin-top:6px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px">${ROSTER.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n')}</textarea>
+  <div style="text-align:right"><button class="btn" id="rosterS">명단 저장</button></div>`;
+  openSide('2027 담당 현황',h); side.dataset.kind='duty';
+  sideB.querySelectorAll('[data-dt]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const t=a.dataset.dt,o=a.dataset.do;
+    const ft=t=='(팀 미지정)'?'-':t; const patch=o==null?{team:ft,own27:''}:{team:o=='(담당 미지정)'&&ft=='-'?'-':(o=='(담당 미지정)'?ft:''),own27:o=='(담당 미지정)'?'-':o};
+    setView({F:{...patch,no:null}},{top:0});});
+  rosterS.onclick=()=>{const L=rosterT.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/[\s,\t]+/);return m.length>1?[m.slice(0,-1).join(' '),m[m.length-1]]:['',m[0]]});
+    ROSTER=L;fillFilters();setSaving('저장 중…');saveQ=saveQ.then(()=>API.call('apiRoster',L,WHO||'이름 없음')).then(r=>{VER=r.ver;setSaving('명단 저장됨');showDuty()}).catch(e=>setSaving('저장 실패: '+e.message));};
+}
+bDuty.onclick=showDuty;
 // side panels
-function openSide(t,html){sideT.textContent=t;sideB.innerHTML=html;side.style.display='flex'}
+function openSide(t,html){side.dataset.kind='';sideT.textContent=t;sideB.innerHTML=html;side.style.display='flex'}
 function closeSide(){side.style.display='none'}
 function showWarn(){const W=warnings();openSide(`경고 ${W.length}건`,W.map(w=>`<div class="item">${w.c?`<b>${w.c.no}. ${w.c.name}</b> ${w.c.cohorts.length>1?CIRC[w.co.k-1]:''}<br>`:''}${w.t}</div>`).join('')||'경고 없음')}
-bLog.onclick=async()=>{const r=await API.call('apiLog');openSide('변경 기록 (최근 200건)',r.map(x=>`<div class="item"><b>${x.no}. ${(find(x.no)||{}).name||''}</b> ${x.k?CIRC[x.k-1]||'':''}<br>${x.what}<br><small>${x.at} · ${x.who}</small> ${x.old?`<button class="btn" style="padding:1px 8px;font-size:13px" onclick='undo(${x.no},${x.k},${JSON.stringify(x.old)})'>이 수정 전으로</button>`:''}</div>`).join('')||'기록 없음')};
+bLog.onclick=async()=>{const r=await API.call('apiLog');openSide('변경 기록 (최근 200건)',r.map(x=>`<div class="item"><b>${x.no}. ${(find(x.no)||{}).name||''}</b> ${x.k?CIRC[x.k-1]||'':''}<br>${x.what}<br><small>${x.at} · ${x.who}</small> ${x.old?`<button class="btn" style="padding:1px 8px;font-size:13px" onclick='undo(${JSON.stringify(x.no)},${x.k},${JSON.stringify(x.old)})'>이 수정 전으로</button>`:''}</div>`).join('')||'기록 없음')};
 function undo(no,k,old){const c=find(no),co=c.cohorts.find(x=>x.k==k);const prev=co.segs;co.segs=JSON.parse(old);render();save(c,co,prev,'되돌림');bLog.onclick()}
 // theme
 const TH=['system','light','dark'];let theme=localStorage.getItem('ysTheme')||'system';
@@ -448,14 +505,16 @@ function monthText(c){
   return byM;
 }
 bXls.onclick=()=>{
-  const go=()=>{const rows=[['연번','주관','구분','구분2','과정명','기수','시간(h)','인원','교육방법','연수장소','담당자','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','비고']];
-    COURSES.forEach(c=>{const t=monthText(c);rows.push([c.no,c.site,c.cat,c.cat2,c.name,c.cohorts.length,c.hours,c.people,c.method,c.place,c.owner,...[...Array(12)].map((_,m)=>(t[m+1]||[]).join('\n')),c.note])});
-    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[7,7,7,9,38,6,11,8,16,18,9,...Array(12).fill(15),30].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:X'+rows.length};
+  const go=()=>{const rows=[['연번','주관','구분','구분2','과정명','기수','시간(h)','인원','교육방법','연수장소','담당자','2027 담당팀','2027 담당자','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','비고']];
+    COURSES.forEach(c=>{const t=monthText(c);rows.push([c.no,c.site,c.cat,c.cat2,c.name,c.cohorts.length,c.hours,c.people,c.method,c.place,c.owner,c.team||'',c.own27||'',...[...Array(12)].map((_,m)=>(t[m+1]||[]).join('\n')),c.note])});
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[7,7,7,9,38,6,11,8,16,18,9,10,9,...Array(12).fill(15),30].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:Z'+rows.length};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'일정');XLSX.writeFile(wb,'2027_연간일정_조정판_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.xlsx')};
   if(window.XLSX) go(); else {const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=go;document.head.appendChild(s)}
 };
 // name
 fWho.value=WHO;fWho.onchange=()=>{WHO=fWho.value.trim();localStorage.setItem('ysWho',WHO)};
+function fitWrap(){const w=document.getElementById('wrap');w.style.height=Math.max(300,innerHeight-w.getBoundingClientRect().top-24)+'px'}
+addEventListener('resize',fitWrap);fitWrap();
 load();
 </script>
 </body>
