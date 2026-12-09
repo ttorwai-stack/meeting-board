@@ -35,13 +35,23 @@ select,input[type=text],input[type=date]{border:1px solid var(--line);background
 #stats .w{color:var(--warn);cursor:pointer;text-decoration:underline}
 #legend{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--sub)}
 #legend i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-#wrap{position:relative;overflow:auto;height:calc(100vh - 150px)}
+#wrap{position:relative;user-select:none;overflow:auto;height:calc(100vh - 186px)}
+#chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;min-height:34px}
+#chips .chip{border:1px solid var(--line);border-radius:14px;padding:2px 10px;background:var(--bg);cursor:pointer}
+#chips .chip b{margin-left:6px;color:var(--warn)}
+#chips .hint{color:var(--sub)}
+.lane{cursor:grab}.panning,.panning *{cursor:grabbing!important}
+.hdr .left>div[data-sort]{cursor:pointer}.hdr .left>div[data-sort]:hover{text-decoration:underline}
+.hcell[data-a]{cursor:pointer}.hcell[data-a]:hover{background:rgba(255,255,255,.14)}
+.row .left [data-f]{cursor:pointer}.row .left [data-f]:hover,.row .c-name:hover{text-decoration:underline;color:var(--face)}
+.row .c-name{cursor:pointer}
+.bgcol.rng{background:rgba(255,204,51,.18)}
 #grid{position:relative}
 /* sticky left */
 .row{display:flex;border-bottom:1px solid var(--line2)}
-.left{position:sticky;left:0;z-index:5;background:var(--panel);display:flex;border-right:2px solid var(--line);flex:none;width:724px}
+.left{position:sticky;left:0;z-index:5;background:var(--panel);display:flex;border-right:2px solid var(--line);flex:none;width:774px}
 .left>div{padding:0 6px;display:flex;align-items:center;border-right:1px solid var(--line2);overflow:hidden;white-space:nowrap}
-.c-no{width:44px;justify-content:center}.c-site{width:46px;justify-content:center}.c-cat{width:64px;justify-content:center;font-size:13px}
+.c-no{width:44px;justify-content:center}.c-site{width:46px;justify-content:center}.c-cat{width:64px;justify-content:center;font-size:13px}.c-cat1{width:50px;justify-content:center;font-size:13px}
 .c-name{width:300px;font-weight:600}.c-gi{width:44px;justify-content:center}.c-pp{width:70px;justify-content:flex-end}
 .c-meth{width:92px;font-size:13px}.c-own{width:62px;justify-content:center}
 .c-name span{overflow:hidden;text-overflow:ellipsis}
@@ -93,18 +103,20 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
   <select id="fCat2"><option value="">구분2 전체</option></select>
   <select id="fOwn"><option value="">담당자 전체</option></select>
   <input type="text" id="fQ" placeholder="과정명 찾기" size="12">
-  <select id="fSort"><option value="sheet">표 순서</option><option value="first">첫 운영일 순</option><option value="no">연번 순</option><option value="own">담당자 순</option></select></div>
-  <div class="grp"><button class="btn" id="bToday">1월로</button><button class="btn" id="bLog">변경 기록</button><button class="btn" id="bXls">엑셀 내려받기</button>
+  <select id="fSortK" title="정렬 기준"><option value="sheet">정렬: 표 순서</option><option value="first">정렬: 첫 운영일</option><option value="no">정렬: 연번</option><option value="site">정렬: 주관</option><option value="cat">정렬: 구분</option><option value="cat2">정렬: 구분2</option><option value="name">정렬: 과정명</option><option value="gi">정렬: 기수 수</option><option value="pp">정렬: 기수당 인원</option><option value="meth">정렬: 방법</option><option value="own">정렬: 담당자</option></select><button class="btn" id="bDir" title="오름/내림 바꾸기">▲</button>
+  <select id="fMeth"><option value="">방법 전체</option><option>대면</option><option>혼합</option><option>비대면</option></select></div>
+  <div class="grp"><button class="btn" id="bBack" title="바로 전 보기로">◀ 뒤로</button><button class="btn" id="bAll">전체 보기</button><button class="btn" id="bLog">변경 기록</button><button class="btn" id="bXls">엑셀 내려받기</button>
   <button class="btn" id="bTheme" title="화면 밝기">◐</button></div>
   <input type="text" id="fWho" placeholder="내 이름(기록용)" size="9"><span id="saving"></span>
   <div id="legend"><span><i style="background:var(--face)"></i>대면</span><span><i style="background:var(--non)"></i>비대면</span><span><i style="background:var(--mix)"></i>혼합</span><span><i style="background:var(--ext)"></i>외부 장소</span><span><i style="outline:2px solid var(--moved)"></i>엑셀과 달라진 기수</span><span><i style="background:repeating-linear-gradient(45deg,#999 0 3px,red 3px 5px)"></i>휴일·주말 걸림</span></div>
 </div>
 <div id="stats"></div>
+<div id="chips"></div>
 <div id="wrap"><div id="grid"></div></div>
 <div id="tip"></div>
 <div id="side"><header><span id="sideT"></span><button class="btn" onclick="closeSide()">닫기</button></header><div class="body" id="sideB"></div></div>
 <dialog id="dlg"><header id="dT"></header><div class="body" id="dB"></div><footer id="dF"></footer></dialog>
-<div id="foot">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · Prompted by kidsreturn_79</div>
+<div id="foot">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · 빈 곳 끌기 = 화면 이동 · 칸·머리글 클릭 = 좁혀 보기 · Prompted by kidsreturn_79</div>
 <script>
 // ---------- data ----------
 let COURSES=[], VER=0, WHO=localStorage.getItem('ysWho')||'';
@@ -158,21 +170,49 @@ function fillFilters(){
   const f=(id,set,lab)=>{const el=document.getElementById(id),v=el.value;el.innerHTML=`<option value="">${lab}</option>`+[...set].sort().map(x=>`<option>${x}</option>`).join('');el.value=v};
   f('fCat2',s,'구분2 전체');f('fOwn',o,'담당자 전체');
 }
-['fSite','fCat2','fOwn','fSort'].forEach(id=>document.getElementById(id).onchange=render);
-document.getElementById('fQ').oninput=render;
-document.querySelectorAll('#zoom button').forEach(b=>{b.classList.toggle('on',b.dataset.z==ZOOM);b.onclick=()=>{
-  const wrap=document.getElementById('wrap');const L0=LEFTW, mid=(wrap.scrollLeft+ (wrap.clientWidth-L0)/2)/PX[ZOOM];
-  ZOOM=b.dataset.z;localStorage.setItem('ysZoom',ZOOM);document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x==b));render();
-  wrap.scrollLeft=mid*PX[ZOOM]-(wrap.clientWidth-L0)/2;}});
+// ---------- view state (filters / sort / drill-down) ----------
+let F={site:'',cat:'',cat2:'',own:'',meth:'',q:'',no:null,range:null}, SORT={key:'sheet',dir:1}, HIST=[];
+const SORTLAB={sheet:'표 순서',no:'연번',site:'주관',cat:'구분',cat2:'구분2',name:'과정명',gi:'기수',pp:'기수당 인원',meth:'방법',own:'담당자',first:'첫 운영일'};
+function snap(){const w=document.getElementById('wrap');return {F:JSON.parse(JSON.stringify(F)),SORT:{...SORT},ZOOM,sl:w.scrollLeft,st:w.scrollTop}}
+function syncSel(){fSortK.value=SORT.key;bDir.textContent=SORT.dir>0?'▲':'▼';fSite.value=F.site;fCat2.value=F.cat2;fOwn.value=F.own;fMeth.value=F.meth;fQ.value=F.q}
+function setView(patch,opt={}){HIST.push(snap());if(HIST.length>50)HIST.shift();
+  if(patch.F)Object.assign(F,patch.F); if(patch.SORT)SORT=patch.SORT; if(patch.ZOOM){ZOOM=patch.ZOOM;localStorage.setItem('ysZoom',ZOOM);}
+  syncSel();zoomBtns();render();const w=document.getElementById('wrap');
+  if(opt.day!=null) w.scrollLeft=Math.max(0,opt.day*PX[ZOOM]-40); if(opt.top!=null) w.scrollTop=opt.top;}
+function back(){const h=HIST.pop();if(!h)return;F=h.F;SORT=h.SORT;ZOOM=h.ZOOM;syncSel();zoomBtns();render();const w=document.getElementById('wrap');w.scrollLeft=h.sl;w.scrollTop=h.st}
+bBack.onclick=back;
+fSortK.onchange=e=>setView({SORT:{key:e.target.value,dir:1}});bDir.onclick=()=>setView({SORT:{key:SORT.key,dir:-SORT.dir}});
+bAll.onclick=()=>setView({F:{site:'',cat:'',cat2:'',own:'',meth:'',q:'',no:null,range:null},SORT:{key:'sheet',dir:1}});
+[['fSite','site'],['fCat2','cat2'],['fOwn','own'],['fMeth','meth']].forEach(([id,k])=>document.getElementById(id).onchange=e=>setView({F:{[k]:e.target.value}}));
+document.getElementById('fQ').oninput=e=>{F.q=e.target.value;render()};
+function zoomBtns(){document.querySelectorAll('#zoom button').forEach(b=>b.classList.toggle('on',b.dataset.z==ZOOM))}
+document.querySelectorAll('#zoom button').forEach(b=>{b.onclick=()=>{
+  const wrap=document.getElementById('wrap');const mid=(wrap.scrollLeft+(wrap.clientWidth-774)/2)/PX[ZOOM];
+  ZOOM=b.dataset.z;localStorage.setItem('ysZoom',ZOOM);zoomBtns();render();
+  wrap.scrollLeft=mid*PX[ZOOM]-(wrap.clientWidth-774)/2;}});
+zoomBtns();
+const firstDay=c=>Math.min(...c.cohorts.flatMap(k=>k.segs.map(g=>di(g[0]))));
+function courseMeths(c){return new Set(c.cohorts.map(co=>cohortMethod(c,co.k)))}
+function inRange(c,a,b){return c.cohorts.some(co=>co.segs.some(g=>di(g[0])<=b&&di(g[1])>=a))}
 function visible(){
-  const s=fSite.value,c2=fCat2.value,o=fOwn.value,q=fQ.value.trim();
-  let L=COURSES.filter(c=>(!s||c.site==s)&&(!c2||c.cat2==c2)&&(!o||c.owner==o)&&(!q||c.name.includes(q)||String(c.no)==q));
-  const first=c=>Math.min(...c.cohorts.flatMap(k=>k.segs.map(g=>di(g[0]))));
-  const so=fSort.value;
-  if(so=='first') L=[...L].sort((a,b)=>first(a)-first(b));
-  else if(so=='no') L=[...L].sort((a,b)=>a.no-b.no);
-  else if(so=='own') L=[...L].sort((a,b)=>(a.owner||'').localeCompare(b.owner||'')||first(a)-first(b));
+  const q=F.q.trim();
+  let L=COURSES.filter(c=>(!F.site||c.site==F.site)&&(!F.cat||c.cat==F.cat)&&(!F.cat2||c.cat2==F.cat2)&&(!F.own||c.owner==F.own)&&(!F.meth||courseMeths(c).has(F.meth))
+     &&(!q||c.name.includes(q)||String(c.no)==q)&&(F.no==null||c.no==F.no)&&(!F.range||inRange(c,F.range[0],F.range[1])));
+  if(SORT.key!='sheet'){
+    const key={no:c=>c.no,site:c=>c.site,cat:c=>c.cat||'',cat2:c=>c.cat2||'',name:c=>c.name,gi:c=>c.cohorts.length,pp:c=>perPeople(c),meth:c=>c.method,own:c=>c.owner||'',first:c=>F.range?Math.min(...c.cohorts.flatMap(co=>co.segs.map(g=>di(g[1])>=F.range[0]?di(g[0]):9999))):firstDay(c)}[SORT.key];
+    L=[...L].sort((a,b)=>{const x=key(a),y=key(b);const r=(typeof x=='number'?x-y:String(x).localeCompare(String(y),'ko'));return (r||firstDay(a)-firstDay(b))*SORT.dir});
+  }
   return L;
+}
+function renderChips(n){
+  const ch=[];const add=(t,k)=>ch.push(`<span class="chip" data-clear="${k}">${t}<b>×</b></span>`);
+  if(F.site)add('주관: '+F.site,'site');if(F.cat)add('구분: '+F.cat,'cat');if(F.cat2)add('구분2: '+F.cat2,'cat2');if(F.own)add('담당: '+F.own,'own');if(F.meth)add('방법: '+F.meth,'meth');
+  if(F.q)add('찾기: '+F.q,'q');if(F.no!=null)add('과정: '+F.no+'번','no');
+  if(F.range)add('기간: '+md(ds(F.range[0]))+(F.range[1]!=F.range[0]?'~'+md(ds(F.range[1])):'')+' 에 운영하는 과정','range');
+  if(SORT.key!='sheet')add('정렬: '+SORTLAB[SORT.key]+(SORT.dir>0?' ▲':' ▼'),'sort');
+  chips.innerHTML=`<b>${n}개 과정</b> `+(ch.join('')||'<span class="hint">칸을 눌러 좁혀 보기: 주관·구분·구분2·방법·담당 → 그것만 / 과정명 → 그 과정만 / 머리글의 월·주·일 → 그 기간 과정만 확대 / 머리글 제목 → 정렬 / 빈 곳 끌기 → 화면 이동</span>');
+  chips.querySelectorAll('[data-clear]').forEach(el=>el.onclick=()=>{const k=el.dataset.clear;
+    if(k=='sort')setView({SORT:{key:'sheet',dir:1}});else if(k=='no'||k=='range')setView({F:{[k]:null}});else setView({F:{[k]:''}});});
 }
 // ---------- checks ----------
 function cohortDays(co){const r=[];co.segs.forEach(g=>{for(let i=di(g[0]);i<=di(g[1]);i++)r.push(i)});return r}
@@ -215,16 +255,17 @@ function renderStats(W){
 // ---------- render ----------
 let LEFTW=0, DRAG=null, SEL=null;
 function render(){
-  const px=PX[ZOOM], W=DAYS*px, L=visible(), warn=warnings(); renderStats(warn);
+  const px=PX[ZOOM], W=DAYS*px, L=visible(), warn=warnings(); renderStats(warn); renderChips(L.length);
   const g=document.getElementById('grid'); document.documentElement.style.setProperty('--rh',RH+'px');
-  const leftH=`<div class="c-no">연번</div><div class="c-site">주관</div><div class="c-cat">구분2</div><div class="c-name">과정명</div><div class="c-gi">기수</div><div class="c-pp">기수당</div><div class="c-meth">방법</div><div class="c-own">담당</div>`;
+  const sh=(k,cls,t)=>`<div class="${cls}" data-sort="${k}" title="눌러 정렬 (다시 누르면 반대로)">${t}${SORT.key==k?(SORT.dir>0?' ▲':' ▼'):''}</div>`;
+  const leftH=sh('no','c-no','연번')+sh('site','c-site','주관')+sh('cat','c-cat1','구분')+sh('cat2','c-cat','구분2')+sh('name','c-name','과정명')+sh('gi','c-gi','기수')+sh('pp','c-pp','기수당')+sh('meth','c-meth','방법')+sh('own','c-own','담당');
   let h='';
   // header rows
   const months=[...Array(12)].map((_,m)=>[di(`2027-${String(m+1).padStart(2,'0')}-01`),m]);
   let r1='',r2='',r3='';
-  months.forEach(([s,m],j)=>{const e=j<11?months[j+1][0]:DAYS;r1+=`<div class="hcell" style="left:${s*px}px;width:${(e-s)*px}px">${m+1}월</div>`});
-  if(ZOOM!='m'){ for(let i=0;i<DAYS;i++){ if(dow(i)==1||i==0){const e=Math.min(DAYS,i+(i==0?(8-dow(0))%7||7:7));r2+=`<div class="hcell" style="left:${i*px}px;width:${(e-i)*px}px">${ZOOM=='d'?md(ds(i))+' 주':md(ds(i))}</div>`}}}
-  if(ZOOM=='d'){ for(let i=0;i<DAYS;i++){r3+=`<div class="hcell ${isOff(i)?'hol':''}" style="left:${i*px}px;width:${px}px" title="${HOL[ds(i)]||''}">${+ds(i).slice(8)}<br>${'일월화수목금토'[dow(i)]}</div>`}}
+  months.forEach(([s,m],j)=>{const e=j<11?months[j+1][0]:DAYS;r1+=`<div class="hcell" data-a="${s}" data-b="${e-1}" title="${m+1}월에 운영하는 과정만 보기" style="left:${s*px}px;width:${(e-s)*px}px">${m+1}월</div>`});
+  if(ZOOM!='m'){ for(let i=0;i<DAYS;i++){ if(dow(i)==1||i==0){const e=Math.min(DAYS,i+(i==0?(8-dow(0))%7||7:7));r2+=`<div class="hcell" data-a="${i}" data-b="${e-1}" title="이 주에 운영하는 과정만 일 단위로 보기" style="left:${i*px}px;width:${(e-i)*px}px">${ZOOM=='d'?md(ds(i))+' 주':md(ds(i))}</div>`}}}
+  if(ZOOM=='d'){ for(let i=0;i<DAYS;i++){r3+=`<div class="hcell ${isOff(i)?'hol':''}" data-a="${i}" data-b="${i}" style="left:${i*px}px;width:${px}px" title="${HOL[ds(i)]?HOL[ds(i)]+' · ':''}이날 운영하는 과정만 보기">${+ds(i).slice(8)}<br>${'일월화수목금토'[dow(i)]}</div>`}}
   const st=dayStats();
   let s1='',s2='',s3='';
   if(ZOOM=='d'){ for(let i=0;i<DAYS;i++){ if(st.coh[i]){s1+=`<div class="scell" style="left:${i*px}px;width:${px}px">${st.coh[i]}</div>`;s2+=`<div class="scell ${st.face[i]>=200?'hi':''}" style="left:${i*px}px;width:${px}px">${st.face[i]||''}</div>`;s3+=`<div class="scell" style="left:${i*px}px;width:${px}px">${st.all[i]}</div>`}}}
@@ -249,9 +290,10 @@ function render(){
   // background columns
   let bg='';for(let i=0;i<DAYS;i++){ if(HOL[ds(i)]) bg+=`<div class="bgcol hol" style="left:${i*px}px;width:${px}px"></div>`; else if(dow(i)==0||dow(i)==6) bg+=`<div class="bgcol we" style="left:${i*px}px;width:${px}px"></div>`;}
   months.forEach(([s])=>bg+=`<div class="mline" style="left:${s*px}px"></div>`);
+  if(F.range) bg+=`<div class="bgcol rng" style="left:${F.range[0]*px}px;width:${(F.range[1]-F.range[0]+1)*px}px"></div>`;
   // rows
   let rows='',lastSite=null;
-  const showSec=fSort.value=='sheet';
+  const showSec=SORT.key=='sheet';
   L.forEach(c=>{
     if(showSec&&c.site!==lastSite){rows+=`<div class="sec"><div class="left"><div style="width:100%">■ ${c.site=='본원'?'본원':'안양교육관'}</div></div><div class="lane" style="width:${W}px"></div></div>`;lastSite=c.site}
     let bars='';
@@ -270,10 +312,10 @@ function render(){
         const txt=ZOOM=='m'?(w>16?lab:''):(lab+(w>44?' '+md(sg[0])+(sg[1]!=sg[0]?'~'+(+sg[1].slice(8)):''):''));
         bars+=`<div class="bar ${cls} ${moved?'moved':''} ${bad?'bad':''} ${SEL&&SEL[0]==c.no&&(','+ks+',').includes(','+SEL[1]+',')?'sel':''}" data-no="${c.no}" data-k="${co.k}" data-ks="${ks}" data-si="${si}" style="top:${top}px;left:${a*px}px;width:${Math.max(w,4)}px">${c.long?c.name.replace(/\s*\(.*$/,'')+' '+md(sg[0])+'~'+md(sg[1]):txt}</div>`});
     });
-    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site">${c.site}</div><div class="c-cat">${c.cat2||''}</div><div class="c-name" title="${c.name}"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own">${c.owner}</div></div><div class="lane" style="width:${W}px">${bars}</div></div>`;
+    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${c.site}" title="${c.site}만 보기">${c.site}</div><div class="c-cat1" data-f="cat" data-v="${c.cat||''}" title="${c.cat}만 보기">${c.cat||''}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${c.cat2}" title="${c.cat2}만 보기"`:''}>${c.cat2||''}</div><div class="c-name" data-no="${c.no}" title="${c.name} — 눌러서 이 과정 날짜만 보기"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own" data-f="own" data-v="${c.owner}" title="${c.owner} 담당만 보기">${c.owner}</div></div><div class="lane" style="width:${W}px">${bars}</div></div>`;
   });
   g.innerHTML=h+`<div style="position:relative">${`<div style="position:absolute;top:0;bottom:0;left:${LEFTW}px;width:${W}px;pointer-events:none">${bg}</div>`}${rows}</div>`;
-  g.style.width=(724+W)+'px';
+  g.style.width=(774+W)+'px';
   LEFTW=g.querySelector('.left').offsetWidth;
   const bgl=g.lastChild.firstChild; bgl.style.left=LEFTW+'px';
 }
@@ -313,6 +355,47 @@ grid.addEventListener('pointerup',e=>{
   D.cos.forEach(co=>{const old=co.segs;co.segs=JSON.parse(JSON.stringify(ns));save(D.c,co,old,'끌어 옮김')});
   SEL=[D.c.no,D.co.k]; render();
 });
+
+// ---------- drill-down clicks / sort / pan ----------
+let PAN=null, PANNED=false;
+const wrapEl=document.getElementById('wrap');
+wrapEl.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('.bar')||e.target.closest('input,select,button')) return;
+  PAN={x:e.clientX,y:e.clientY,sl:wrapEl.scrollLeft,st:wrapEl.scrollTop,id:e.pointerId,on:false}; PANNED=false;
+});
+window.addEventListener('pointermove',e=>{
+  if(!PAN) return; const dx=e.clientX-PAN.x, dy=e.clientY-PAN.y;
+  if(!PAN.on&&Math.abs(dx)+Math.abs(dy)>5){PAN.on=true;PANNED=true;document.body.classList.add('panning');tip.style.display='none';}
+  if(PAN.on){wrapEl.scrollLeft=PAN.sl-dx;wrapEl.scrollTop=PAN.st-dy;e.preventDefault();}
+});
+window.addEventListener('pointerup',()=>{ if(PAN){PAN=null;document.body.classList.remove('panning');setTimeout(()=>PANNED=false,0);} });
+function spanOf(c){const a=firstDay(c),b=Math.max(...c.cohorts.flatMap(k=>k.segs.map(g=>di(g[1]))));return [a,b]}
+function focusCourse(no){
+  const c=find(no); const [a,b]=spanOf(c);
+  const z=c.long?'w':(b-a<=45?'d':'w');
+  setView({F:{no:c.no},ZOOM:z},{day:a,top:0});
+  openSide(`${c.no}. ${c.name}`,`<div class="muted">${c.site} · ${c.cat||''}${c.cat2?' · '+c.cat2:''} · ${c.method} · ${c.place||''} · 기수당 ${perPeople(c)}명 · ${c.owner}</div>`+
+    c.cohorts.map(co=>{const moved=JSON.stringify(co.segs)!=JSON.stringify(co.orig),bad=badDays(c,co);
+      return `<div class="item" style="cursor:pointer" onclick="jumpCo(${c.no},${co.k})"><b>${c.cohorts.length>1?(CIRC[co.k-1]||co.k)+' ':''}${segText(co)}</b> <small>${cohortMethod(c,co.k)}</small>`+
+      (moved?`<br><small style="color:var(--moved)">엑셀 원래: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</small>`:'')+
+      (bad.length?`<br><small style="color:var(--warn)">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</small>`:'')+`</div>`}).join('')+
+    `<div class="muted" style="margin-top:8px">항목을 누르면 그 기수로 이동합니다. 날짜를 고치려면 막대를 누르세요.</div>`);
+}
+function jumpCo(no,k){const c=find(no),co=c.cohorts.find(x=>x.k==k);SEL=[no,k];render();wrapEl.scrollLeft=Math.max(0,di(co.segs[0][0])*PX[ZOOM]-40)}
+grid.addEventListener('click',e=>{
+  if(PANNED) return;
+  const so=e.target.closest('[data-sort]');
+  if(so){const k=so.dataset.sort;setView({SORT:SORT.key==k?(SORT.dir>0?{key:k,dir:-1}:{key:'sheet',dir:1}):{key:k,dir:1}});return}
+  const f=e.target.closest('.row .left [data-f]');
+  if(f){const k=f.dataset.f,v=f.dataset.v;setView({F:{[k]:F[k]==v?'':v}},{top:0});return}
+  const nm=e.target.closest('.row .c-name');
+  if(nm){const no=+nm.dataset.no; if(F.no==no){setView({F:{no:null}});closeSide();} else focusCourse(no); return}
+  const hc=e.target.closest('.hcell[data-a]');
+  if(hc){const a=+hc.dataset.a,b=+hc.dataset.b;
+    const z=b-a>=20?'w':'d';
+    setView({F:{range:[a,b]},ZOOM:z,SORT:SORT.key=='sheet'?{key:'first',dir:1}:SORT},{day:a,top:0});return}
+});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!dlg.open){closeSide();} if(e.key=='Backspace'&&e.altKey)back();});
 // edit dialog
 const dlg=document.getElementById('dlg');
 function openEdit(c,co){
@@ -350,7 +433,6 @@ function closeSide(){side.style.display='none'}
 function showWarn(){const W=warnings();openSide(`경고 ${W.length}건`,W.map(w=>`<div class="item">${w.c?`<b>${w.c.no}. ${w.c.name}</b> ${w.c.cohorts.length>1?CIRC[w.co.k-1]:''}<br>`:''}${w.t}</div>`).join('')||'경고 없음')}
 bLog.onclick=async()=>{const r=await API.call('apiLog');openSide('변경 기록 (최근 200건)',r.map(x=>`<div class="item"><b>${x.no}. ${(find(x.no)||{}).name||''}</b> ${x.k?CIRC[x.k-1]||'':''}<br>${x.what}<br><small>${x.at} · ${x.who}</small> ${x.old?`<button class="btn" style="padding:1px 8px;font-size:13px" onclick='undo(${x.no},${x.k},${JSON.stringify(x.old)})'>이 수정 전으로</button>`:''}</div>`).join('')||'기록 없음')};
 function undo(no,k,old){const c=find(no),co=c.cohorts.find(x=>x.k==k);const prev=co.segs;co.segs=JSON.parse(old);render();save(c,co,prev,'되돌림');bLog.onclick()}
-bToday.onclick=()=>{document.getElementById('wrap').scrollLeft=0};
 // theme
 const TH=['system','light','dark'];let theme=localStorage.getItem('ysTheme')||'system';
 function applyTheme(){const d=theme=='dark'||(theme=='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';bTheme.title='화면: '+{system:'시스템',light:'밝게',dark:'어둡게'}[theme]}
