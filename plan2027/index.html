@@ -118,7 +118,7 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
 <div id="tip"></div>
 <div id="side"><header><span id="sideT"></span><button class="btn" onclick="closeSide()">닫기</button></header><div class="body" id="sideB"></div></div>
 <dialog id="dlg"><header id="dT"></header><div class="body" id="dB"></div><footer id="dF"></footer></dialog>
-<div id="foot">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · 빈 곳 끌기 = 화면 이동 · 칸·머리글 클릭 = 좁혀 보기 · Prompted by kidsreturn_79</div>
+<div id="foot">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · 키보드: Tab 다음 기수, ↑↓ 위아래 과정, ←→ 하루씩 옮김(Shift 1주), Enter 고치기, Esc 닫기/뒤로, M·W·D 월주일 · 빈 곳 끌기 = 화면 이동 · 칸·머리글 클릭 = 좁혀 보기 · Prompted by kidsreturn_79</div>
 <script>
 // ---------- data ----------
 let COURSES=[], ROSTER=[], VER=0, WHO=localStorage.getItem('ysWho')||'';
@@ -149,6 +149,7 @@ function barClass(c,k){
   if(/타연수원|대관|기타|외부|거점|DMZ|자운서원/.test(c.place||'')) return 'ext';
   return 'face';
 }
+const O27=c=>(c.own27||'').split(/\s*[,·\/]\s*/).map(x=>x.trim()).filter(Boolean);
 const perPeople=c=>Math.round((c.people||0)/Math.max(1,c.cohorts.length));
 // ---------- server bridge ----------
 const API_URL='https://script.google.com/macros/s/AKfycbx0Smzbb2ngLixN2Qro7XzqF4YMFsepF_frIU2XHOHWfgJEasezGJz33jiSR_W5C4uOzw/exec';
@@ -165,13 +166,13 @@ function save(c,co,oldSegs,why){
 }
 function setSaving(t){document.getElementById('saving').textContent=t}
 function toast(t){setSaving(t)}
-setInterval(async()=>{ try{const r=await API.call('apiVer'); if(r>VER&&!DRAG){const x=await API.call('apiLoad');COURSES=x.courses;ROSTER=x.roster||[];VER=x.ver;fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();setSaving('다른 사람 수정 반영됨');}}catch(e){} },15000);
+setInterval(async()=>{ try{const r=await API.call('apiVer'); if(r>VER&&!DRAG&&!KM.size){const x=await API.call('apiLoad');COURSES=x.courses;ROSTER=x.roster||[];VER=x.ver;fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();setSaving('다른 사람 수정 반영됨');}}catch(e){} },15000);
 // ---------- filters ----------
 function fillFilters(){
   const s=new Set(),o=new Set(); COURSES.forEach(c=>{c.cat2&&s.add(c.cat2);c.owner&&o.add(c.owner)});
   const f=(id,set,lab)=>{const el=document.getElementById(id),v=el.value;el.innerHTML=`<option value="">${lab}</option>`+[...set].sort().map(x=>`<option>${x}</option>`).join('');el.value=v};
   f('fCat2',s,'구분2 전체');f('fOwn',o,'기존 담당 전체');
-  const t=new Set(ROSTER.map(r=>r[0]).filter(Boolean)),p=new Set(ROSTER.map(r=>r[1]));COURSES.forEach(c=>{c.team&&t.add(c.team);c.own27&&p.add(c.own27)});
+  const t=new Set(ROSTER.map(r=>r[0]).filter(Boolean)),p=new Set(ROSTER.map(r=>r[1]));COURSES.forEach(c=>{c.team&&t.add(c.team);O27(c).forEach(x=>p.add(x))});
   f('fTeam',t,'2027 팀 전체');f('fOwn27',p,'2027 담당 전체');
   [['fTeam','팀'],['fOwn27','담당']].forEach(([id,l])=>{const el=document.getElementById(id),v=el.value;el.insertAdjacentHTML('beforeend',`<option value="-">(${l} 미지정)</option>`);el.value=v});
 }
@@ -201,7 +202,7 @@ function courseMeths(c){return new Set(c.cohorts.map(co=>cohortMethod(c,co.k)))}
 function inRange(c,a,b){return c.cohorts.some(co=>co.segs.some(g=>di(g[0])<=b&&di(g[1])>=a))}
 function visible(){
   const q=F.q.trim();
-  let L=COURSES.filter(c=>(!F.site||c.site==F.site)&&(!F.cat||c.cat==F.cat)&&(!F.cat2||c.cat2==F.cat2)&&(!F.own||c.owner==F.own)&&(!F.team||(F.team=='-'?!c.team:c.team==F.team))&&(!F.own27||(F.own27=='-'?!c.own27:c.own27==F.own27))&&(!F.meth||courseMeths(c).has(F.meth))
+  let L=COURSES.filter(c=>(!F.site||c.site==F.site)&&(!F.cat||c.cat==F.cat)&&(!F.cat2||c.cat2==F.cat2)&&(!F.own||c.owner==F.own)&&(!F.team||(F.team=='-'?!c.team:c.team==F.team))&&(!F.own27||(F.own27=='-'?!c.own27:O27(c).includes(F.own27)))&&(!F.meth||courseMeths(c).has(F.meth))
      &&(!q||c.name.includes(q)||String(c.no)==q)&&(F.no==null||c.no==F.no)&&(!F.range||inRange(c,F.range[0],F.range[1])));
   if(SORT.key!='sheet'){
     const nok=c=>{const m=String(c.no).match(/^(\d+)(?:-(\d+))?/);return m?+m[1]+(m[2]?m[2]/100:0):0};
@@ -228,12 +229,11 @@ function warnings(){
   const W=[];
   COURSES.forEach(c=>c.cohorts.forEach(co=>{const b=badDays(c,co); if(b.length) W.push({c,co,t:`${b.map(i=>md(ds(i))+(HOL[ds(i)]?'('+HOL[ds(i)]+')':'(주말)')).join(', ')}에 걸림`})}));
   // same owner overlap
-  const eo=c=>c.own27||c.owner;
-  const by={};COURSES.forEach(c=>{if(c.long||!eo(c))return;(by[eo(c)]=by[eo(c)]||[]).push(c)});
+  const by={};COURSES.forEach(c=>{if(c.long)return;O27(c).forEach(o=>(by[o]=by[o]||[]).push(c))});
   Object.entries(by).forEach(([o,cs])=>{
     const day={};cs.forEach(c=>c.cohorts.forEach(co=>cohortDays(co).forEach(i=>{(day[i]=day[i]||[]).push(c.no+'번 '+(c.cohorts.length>1?CIRC[co.k-1]:''))})));
     const seen=new Set();
-    Object.entries(day).forEach(([i,l])=>{const u=[...new Set(l)];if(u.length>1){const key=u.sort().join('|');if(!seen.has(key)){seen.add(key);W.push({o,t:`담당자 ${o}: ${u.join(' · ')} 같은 날(${md(ds(+i))}~) 겹침`,day:+i})}}});
+    Object.entries(day).forEach(([i,l])=>{const u=[...new Set(l)];if(new Set(u.map(x=>x.split('번')[0])).size>1){const key=u.sort().join('|');if(!seen.has(key)){seen.add(key);W.push({o,t:`2027 담당 ${o}: ${u.join(' · ')} 같은 날(${md(ds(+i))}~) 겹침`,day:+i})}}});
   });
   return W;
 }
@@ -260,9 +260,9 @@ function renderStats(W){
     <span class="w" onclick="showWarn()">경고 <b>${W.length}</b>건</span>`;
 }
 // ---------- render ----------
-let LEFTW=0, DRAG=null, SEL=null;
+let LEFTW=0, DRAG=null, SEL=null, L_VIS=[];
 function render(){
-  const px=PX[ZOOM], W=DAYS*px, L=visible(), warn=warnings(); renderStats(warn); renderChips(L.length); setTimeout(fitWrap);
+  const px=PX[ZOOM], W=DAYS*px, L=L_VIS=visible(), warn=warnings(); renderStats(warn); renderChips(L.length); setTimeout(fitWrap);
   const g=document.getElementById('grid'); document.documentElement.style.setProperty('--rh',RH+'px');
   const sh=(k,cls,t)=>`<div class="${cls}" data-sort="${k}" title="눌러 정렬 (다시 누르면 반대로)">${t}${SORT.key==k?(SORT.dir>0?' ▲':' ▼'):''}</div>`;
   const leftH=sh('no','c-no','연번')+sh('site','c-site','주관')+sh('cat','c-cat1','구분')+sh('cat2','c-cat','구분2')+sh('name','c-name','과정명')+sh('gi','c-gi','기수')+sh('pp','c-pp','기수당')+sh('meth','c-meth','방법')+sh('own','c-own','기존 담당')+sh('team','c-team','2027 팀')+sh('own27','c-o27','2027 담당');
@@ -319,7 +319,7 @@ function render(){
         const txt=ZOOM=='m'?(w>16?lab:''):(lab+(w>44?' '+md(sg[0])+(sg[1]!=sg[0]?'~'+(+sg[1].slice(8)):''):''));
         bars+=`<div class="bar ${cls} ${moved?'moved':''} ${bad?'bad':''} ${SEL&&SEL[0]==c.no&&(','+ks+',').includes(','+SEL[1]+',')?'sel':''}" data-no="${c.no}" data-k="${co.k}" data-ks="${ks}" data-si="${si}" style="top:${top}px;left:${a*px}px;width:${Math.max(w,4)}px">${c.long?c.name.replace(/\s*\(.*$/,'')+' '+md(sg[0])+'~'+md(sg[1]):txt}</div>`});
     });
-    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${c.site}" title="${c.site}만 보기">${c.site}</div><div class="c-cat1" data-f="cat" data-v="${c.cat||''}" title="${c.cat}만 보기">${c.cat||''}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${c.cat2}" title="${c.cat2}만 보기"`:''}>${c.cat2||''}</div><div class="c-name" data-no="${c.no}" title="${c.name} — 눌러서 이 과정 날짜만 보기"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own" data-f="own" data-v="${c.owner}" title="기존 담당 ${c.owner}만 보기">${c.owner}</div>${c.team?`<div class="c-team" data-f="team" data-v="${c.team}" title="${c.team}만 보기">${c.team}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-team none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}${c.own27?`<div class="c-o27" data-f="own27" data-v="${c.own27}" title="${c.own27} 담당만 보기">${c.own27}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-o27 none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}</div><div class="lane" style="width:${W}px">${bars}</div></div>`;
+    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${c.site}" title="${c.site}만 보기">${c.site}</div><div class="c-cat1" data-f="cat" data-v="${c.cat||''}" title="${c.cat}만 보기">${c.cat||''}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${c.cat2}" title="${c.cat2}만 보기"`:''}>${c.cat2||''}</div><div class="c-name" data-no="${c.no}" title="${c.name} — 눌러서 이 과정 날짜만 보기"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own" data-f="own" data-v="${c.owner}" title="기존 담당 ${c.owner}만 보기">${c.owner}</div>${c.team?`<div class="c-team" data-f="team" data-v="${c.team}" title="${c.team}만 보기">${c.team}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-team none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}${c.own27?`<div class="c-o27" title="${c.own27}">${O27(c).map(x=>`<span data-f="own27" data-v="${x}" title="${x} 담당만 보기">${x}</span>`).join(',')}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-o27 none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}</div><div class="lane" style="width:${W}px">${bars}</div></div>`;
   });
   g.innerHTML=h+`<div style="position:relative">${`<div style="position:absolute;top:0;bottom:0;left:${LEFTW}px;width:${W}px;pointer-events:none">${bg}</div>`}${rows}</div>`;
   g.style.width=(900+W)+'px';
@@ -404,7 +404,45 @@ grid.addEventListener('click',e=>{
     const z=b-a>=20?'w':'d';
     setView({F:{range:[a,b]},ZOOM:z,SORT:SORT.key=='sheet'?{key:'first',dir:1}:SORT},{day:a,top:0});return}
 });
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!dlg.open){closeSide();} if(e.key=='Backspace'&&e.altKey)back();});
+// ---------- keyboard ----------
+const KM=new Map();let KT=null;
+function selCo(){if(!SEL)return null;const c=find(SEL[0]);if(!c||!L_VIS.includes(c))return null;const co=c.cohorts.find(x=>x.k==SEL[1]);return co?{c,co}:null}
+function showSel(){const s=selCo();if(!s)return;const px=PX[ZOOM],a=di(s.co.segs[0][0])*px,b=(di(s.co.segs[s.co.segs.length-1][1])+1)*px,vw=wrapEl.clientWidth-LEFTW;
+  if(a<wrapEl.scrollLeft+20)wrapEl.scrollLeft=Math.max(0,a-60);else if(b>wrapEl.scrollLeft+vw-20)wrapEl.scrollLeft=b-vw+60;
+  const row=grid.querySelector(`.row[data-no="${s.c.no}"]`);if(row){const hh=grid.querySelector('.hdr').offsetHeight,t=row.offsetTop,bt=t+row.offsetHeight;
+    if(t<wrapEl.scrollTop+hh)wrapEl.scrollTop=t-hh-10;else if(bt>wrapEl.scrollTop+wrapEl.clientHeight)wrapEl.scrollTop=bt-wrapEl.clientHeight+10;}}
+function moveSel(s,d){const key=JSON.stringify(s.co.segs);const cos=s.c.cohorts.filter(x=>JSON.stringify(x.segs)==key);
+  const ns=s.co.segs.map(g=>[ds(di(g[0])+d),ds(di(g[1])+d)]);if(ns.some(g=>di(g[0])<0||di(g[1])>=DAYS)){setSaving('2027년 밖으로는 못 옮깁니다');return}
+  cos.forEach(co=>{if(!KM.has(co))KM.set(co,{c:s.c,old:co.segs});co.segs=JSON.parse(JSON.stringify(ns))});
+  render();showSel();setSaving('옮기는 중: '+md(ns[0][0])+' 시작 (잠시 뒤 저장)');clearTimeout(KT);KT=setTimeout(flushK,900)}
+function flushK(){KM.forEach((v,co)=>{if(JSON.stringify(v.old)!=JSON.stringify(co.segs))save(v.c,co,v.old,'키보드로 옮김')});KM.clear()}
+function stepSel(dir,byCourse){const L=L_VIS;if(!L.length)return;let s=selCo();
+  if(!s){const c=L[0];SEL=[c.no,c.cohorts[0].k];render();showSel();return}
+  if(!byCourse){const ks=s.c.cohorts.slice().sort((a,b)=>a.segs[0][0]<b.segs[0][0]?-1:1);let i=ks.indexOf(s.co)+dir;
+    if(i>=0&&i<ks.length){SEL=[s.c.no,ks[i].k];render();showSel();return}}
+  const ci=L.indexOf(s.c)+dir;if(ci<0||ci>=L.length)return;const c=L[ci];
+  const day=di(s.co.segs[0][0]);let best=c.cohorts[0];c.cohorts.forEach(co=>{if(Math.abs(di(co.segs[0][0])-day)<Math.abs(di(best.segs[0][0])-day))best=co});
+  if(!byCourse)best=dir>0?c.cohorts.slice().sort((a,b)=>a.segs[0][0]<b.segs[0][0]?-1:1)[0]:c.cohorts.slice().sort((a,b)=>a.segs[0][0]<b.segs[0][0]?1:-1)[0];
+  SEL=[c.no,best.k];render();showSel()}
+document.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  const tag=(e.target.tagName||'').toLowerCase(),typing=tag=='input'||tag=='textarea'||tag=='select';
+  if(dlg.open){ if(e.key=='Enter'&&tag!='textarea'&&tag!='button'&&!e.shiftKey){e.preventDefault();const ok=document.getElementById('dOk');ok&&ok.click();} return; }
+  if(typing){ if(e.key=='Escape'||(e.key=='Enter'&&tag=='input'))e.target.blur(); return; }
+  if(e.key=='Escape'){ if(side.style.display=='flex')closeSide(); else if(SEL){SEL=null;render()} else back(); return }
+  if(e.altKey&&(e.key=='ArrowLeft'||e.key=='Backspace')){e.preventDefault();back();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const s=selCo();
+  if(e.key=='Tab'){e.preventDefault();stepSel(e.shiftKey?-1:1,false);return}
+  if(s&&e.key=='Enter'){e.preventDefault();openEdit(s.c,s.co);return}
+  if(s&&(e.key=='ArrowLeft'||e.key=='ArrowRight')){e.preventDefault();moveSel(s,(e.key=='ArrowRight'?1:-1)*(e.shiftKey?7:1));return}
+  if(s&&(e.key=='ArrowUp'||e.key=='ArrowDown')){e.preventDefault();stepSel(e.key=='ArrowDown'?1:-1,true);return}
+  if(!s&&e.key.startsWith('Arrow')){e.preventDefault();const st={ArrowLeft:[-7,0],ArrowRight:[7,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    wrapEl.scrollLeft+=st[0]*PX[ZOOM]*(e.shiftKey?4:1);wrapEl.scrollTop+=st[1]*120*(e.shiftKey?4:1);return}
+  if(e.key=='Home'){wrapEl.scrollLeft=0}else if(e.key=='End'){wrapEl.scrollLeft=wrapEl.scrollWidth}
+  else if(e.key=='m'||e.key=='w'||e.key=='d'||e.key=='ㅡ'||e.key=='ㅈ'||e.key=='ㅇ'){const z={m:'m',w:'w',d:'d','ㅡ':'m','ㅈ':'w','ㅇ':'d'}[e.key];document.querySelector(`#zoom button[data-z="${z}"]`).click();if(s)showSel()}
+  else if(e.key=='/'){e.preventDefault();fQ.focus()}
+});
 // edit dialog
 const dlg=document.getElementById('dlg');
 function openEdit(c,co){
@@ -434,44 +472,47 @@ function openEdit(c,co){
     segs.sort((a,b)=>a[0]<b[0]?-1:1);
     if(JSON.stringify(segs)!=JSON.stringify(old)){co.segs=segs;save(c,co,old,'날짜 입력');}
     dlg.close();render();};
-  dlg.showModal();
+  dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
 }
 
 // ---------- 2027 담당 지정·현황 ----------
-function teamOf(name){const r=ROSTER.find(x=>x[1]==name);return r?r[0]:''}
+function teamOf(name){name=(name||'').split(/\s*[,·\/]\s*/)[0];const r=ROSTER.find(x=>x[1]==name);return r?r[0]:''}
 function openAssign(c){
   const vis=visible();
   dT.textContent=`2027 담당 지정 — ${c.no}. ${c.name}`;
   const teams=[...new Set(ROSTER.map(r=>r[0]).concat(COURSES.map(x=>x.team)).filter(Boolean))].sort();
   const ppl=[...new Set(ROSTER.map(r=>r[1]).concat(COURSES.map(x=>x.own27)).filter(Boolean))].sort();
   dB.innerHTML=`<div class="muted">기존 담당: ${c.owner||'-'}</div>
+   <div class="segline">담당자 <input type="text" id="aOwn" list="dlOwn" value="${c.own27||''}" size="24"><datalist id="dlOwn">${ppl.map(t=>`<option value="${t}">${teamOf(t)}</option>`).join('')}</datalist> <span class="muted">여러 명이면 쉼표로(예: 홍길동, 이몽룡) · 명단에 있는 이름을 고르면 팀이 자동으로 채워집니다</span></div>
    <div class="segline">담당 팀 <input type="text" id="aTeam" list="dlTeam" value="${c.team||''}" size="14"><datalist id="dlTeam">${teams.map(t=>`<option value="${t}">`).join('')}</datalist></div>
-   <div class="segline">담당자 <input type="text" id="aOwn" list="dlOwn" value="${c.own27||''}" size="14"><datalist id="dlOwn">${ppl.map(t=>`<option value="${t}">${teamOf(t)}</option>`).join('')}</datalist> <span class="muted">명단에 있는 이름을 고르면 팀이 자동으로 채워집니다</span></div>
    ${vis.length>1&&vis.includes(c)?`<label class="segline"><input type="checkbox" id="aAll"> 지금 화면에 보이는 ${vis.length}개 과정 모두 같은 담당으로</label>`:''}`;
-  aOwn.oninput=()=>{const t=teamOf(aOwn.value.trim());if(t)aTeam.value=t};
+  aOwn.oninput=()=>{if(aTeam.value)return;const t=teamOf(aOwn.value.trim());if(t)aTeam.value=t};
   dF.innerHTML=`<button class="btn" id="aClr">비우기</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   aClr.onclick=()=>{aTeam.value='';aOwn.value=''};
   dNo.onclick=()=>dlg.close();
-  dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.trim();const all=document.getElementById('aAll');
+  dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.split(/\s*[,·\/]\s*/).map(x=>x.trim()).filter(Boolean).join(', ');const all=document.getElementById('aAll');
     const L=all&&all.checked?vis:[c];
     setSaving('저장 중…');
     L.forEach(x=>{if(x.team==t&&x.own27==o)return;x.team=t;x.own27=o;saveQ=saveQ.then(()=>API.call('apiAssign',x.no,t,o,WHO||'이름 없음')).then(r=>{VER=r.ver;setSaving('저장됨 '+new Date().toTimeString().slice(0,5))}).catch(e=>setSaving('저장 실패: '+e.message))});
     dlg.close();fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();};
-  dlg.showModal();
+  dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
 }
 function showDuty(){
   const by={};const tot={c:0,k:0,p:0};
-  COURSES.forEach(c=>{const t=c.team||'(팀 미지정)',o=c.own27||'(담당 미지정)';by[t]=by[t]||{};const x=by[t][o]=by[t][o]||{c:0,k:0,p:0,f:0,days:new Set(),list:[]};
-    x.c++;x.k+=c.cohorts.length;x.p+=c.people||0;x.list.push(c);if(!c.long)c.cohorts.forEach(co=>cohortDays(co).forEach(d=>x.days.add(d)))});
+  const TT={};
+  COURSES.forEach(c=>{const t=c.team||'(팀 미지정)';const os=O27(c).length?O27(c):['(담당 미지정)'];by[t]=by[t]||{};
+    const tt=TT[t]=TT[t]||{c:0,k:0,p:0};tt.c++;tt.k+=c.cohorts.length;tt.p+=c.people||0;
+    os.forEach(o=>{const x=by[t][o]=by[t][o]||{c:0,k:0,p:0,days:new Set(),list:[],shared:0};
+    x.c++;if(os.length>1)x.shared++;x.k+=c.cohorts.length;x.p+=c.people||0;x.list.push(c);if(!c.long)c.cohorts.forEach(co=>cohortDays(co).forEach(d=>x.days.add(d)))})});
   ROSTER.forEach(([t,o])=>{t=t||'(팀 미지정)';by[t]=by[t]||{};by[t][o]=by[t][o]||{c:0,k:0,p:0,days:new Set(),list:[]}});
   const order=[...Object.keys(by)].sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko'));
   const none=COURSES.filter(c=>!c.own27).length;
-  let h=`<div class="muted">2027 담당이 정해지지 않은 과정 <b style="color:var(--warn)">${none}</b>개 · 이름을 누르면 그 사람 과정만, 팀 이름을 누르면 그 팀 과정만 봅니다.</div>
+  let h=`<div class="muted">2027 담당이 정해지지 않은 과정 <b style="color:var(--warn)">${none}</b>개 · 이름을 누르면 그 사람 과정만, 팀 이름을 누르면 그 팀 과정만 봅니다. 여러 명이 함께 맡은 과정은 사람마다 세고(공동), 팀 합계에는 한 번만 셉니다.</div>
   <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px"><tr style="border-bottom:2px solid var(--line)"><th style="text-align:left">팀 / 담당자</th><th>과정</th><th>기수</th><th>계획인원</th><th title="장기 과정 제외, 운영하는 날 수">운영일</th></tr>`;
-  order.forEach(t=>{const ps=by[t];const s=Object.values(ps).reduce((a,x)=>({c:a.c+x.c,k:a.k+x.k,p:a.p+x.p}),{c:0,k:0,p:0});
+  order.forEach(t=>{const ps=by[t];const s=TT[t]||{c:0,k:0,p:0};
     h+=`<tr style="background:var(--line2);font-weight:800"><td><a href="#" data-dt="${t}">${t}</a></td><td align="center">${s.c}</td><td align="center">${s.k}</td><td align="right">${s.p.toLocaleString()}</td><td></td></tr>`;
     Object.keys(ps).sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko')).forEach(o=>{const x=ps[o];
-      h+=`<tr style="border-bottom:1px solid var(--line2)"><td style="padding-left:14px"><a href="#" data-dt="${t}" data-do="${o}">${o}</a></td><td align="center">${x.c}</td><td align="center">${x.k}</td><td align="right">${x.p.toLocaleString()}</td><td align="center">${x.days.size||''}</td></tr>`})});
+      h+=`<tr style="border-bottom:1px solid var(--line2)"><td style="padding-left:14px"><a href="#" data-dt="${t}" data-do="${o}">${o}</a></td><td align="center">${x.c}${x.shared?' <small class=muted>(공동 '+x.shared+')</small>':''}</td><td align="center">${x.k}</td><td align="right">${x.p.toLocaleString()}</td><td align="center">${x.days.size||''}</td></tr>`})});
   h+=`</table>
   <h4 style="margin:18px 0 4px">팀·담당자 명단</h4><div class="muted">한 줄에 한 명, "팀 이름" (예: 연수1팀 홍길동). 여기 적은 이름은 담당 지정 때 고를 수 있고, 고르면 팀이 자동으로 채워집니다.</div>
   <textarea id="rosterT" style="width:100%;height:160px;margin-top:6px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px">${ROSTER.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n')}</textarea>
