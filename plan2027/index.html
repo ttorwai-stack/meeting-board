@@ -71,6 +71,7 @@ select,input[type=text],input[type=date]{border:1px solid var(--line);background
 .mline{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--line);pointer-events:none}
 .bar{position:absolute;height:26px;border-radius:4px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 4px;white-space:nowrap;overflow:hidden;cursor:grab;user-select:none;touch-action:none}
 .bar.face{background:var(--face)}.bar.non{background:var(--non)}.bar.mix{background:var(--mix)}.bar.ext{background:var(--ext)}.bar.long{background:var(--long);cursor:pointer;color:var(--ink)}
+.ghost{position:absolute;height:26px;border:2px dashed var(--sub);border-radius:4px;opacity:.5;pointer-events:none;font-size:12px;color:var(--sub);display:flex;align-items:center;padding:0 4px;white-space:nowrap;overflow:hidden}
 .bar.moved{outline:2px solid var(--moved);outline-offset:1px}
 .bar.bad{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.0) 0 6px,rgba(255,0,0,.55) 6px 9px)}
 .bar.sel{box-shadow:0 0 0 3px var(--sel)}
@@ -110,7 +111,7 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
   <div class="grp"><button class="btn" id="bBack" title="바로 전 보기로">◀ 뒤로</button><button class="btn" id="bAll">전체 보기</button><button class="btn" id="bDuty">2027 담당 현황</button><button class="btn" id="bLog">변경 기록</button><button class="btn" id="bXls">엑셀 내려받기</button>
   <button class="btn" id="bTheme" title="화면 밝기">◐</button></div>
   <input type="text" id="fWho" placeholder="내 이름(기록용)" size="9"><span id="saving"></span>
-  <div id="legend"><span><i style="background:var(--face)"></i>대면</span><span><i style="background:var(--non)"></i>비대면</span><span><i style="background:var(--mix)"></i>혼합</span><span><i style="background:var(--ext)"></i>외부 장소</span><span><i style="outline:2px solid var(--moved)"></i>엑셀과 달라진 기수</span><span><i style="background:repeating-linear-gradient(45deg,#999 0 3px,red 3px 5px)"></i>휴일·주말 걸림</span></div>
+  <div id="legend"><span><i style="background:var(--face)"></i>대면</span><span><i style="background:var(--non)"></i>비대면</span><span><i style="background:var(--mix)"></i>혼합</span><span><i style="background:var(--ext)"></i>외부 장소</span><span><i style="outline:2px solid var(--moved)"></i>당초계획에서 바뀐 기수</span><span><i style="border:2px dashed var(--sub);opacity:.6"></i>당초 자리</span><span><i style="background:repeating-linear-gradient(45deg,#999 0 3px,red 3px 5px)"></i>휴일·주말 걸림</span></div>
 </div>
 <div id="stats"></div>
 <div id="chips"></div>
@@ -149,7 +150,7 @@ function barClass(c,k){
   if(/타연수원|대관|기타|외부|거점|DMZ|자운서원/.test(c.place||'')) return 'ext';
   return 'face';
 }
-const O27=c=>(c.own27||'').split(/\s*[,·\/]\s*/).map(x=>x.trim()).filter(Boolean);
+const O27=c=>(c.own27||'').split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean);
 const perPeople=c=>Math.round((c.people||0)/Math.max(1,c.cohorts.length));
 // ---------- server bridge ----------
 const API_URL='https://script.google.com/macros/s/AKfycbx0Smzbb2ngLixN2Qro7XzqF4YMFsepF_frIU2XHOHWfgJEasezGJz33jiSR_W5C4uOzw/exec';
@@ -256,7 +257,7 @@ function renderStats(W){
    `<span>과정 <b>${COURSES.length}</b> (본원 ${bon.length} · 안양 ${an.length})</span>
     <span>기수 <b>${tot}</b> (본원 ${sum(bon,c=>c.cohorts.length)} · 안양 ${sum(an,c=>c.cohorts.length)})</span>
     <span>계획인원 <b>${pp.toLocaleString()}</b>명 (대면·혼합 ${face.toLocaleString()} · 비대면 ${(pp-face).toLocaleString()})</span>
-    <span>엑셀과 달라진 기수 <b>${moved}</b></span>
+    <span>당초계획에서 바뀐 기수 <b>${moved}</b></span>
     <span class="w" onclick="showWarn()">경고 <b>${W.length}</b>건</span>`;
 }
 // ---------- render ----------
@@ -314,6 +315,7 @@ function render(){
       const cls=barClass(c,co.k);
       const lab=c.cohorts.length>1?(gp.cos.length>1?`${gp.cos[0].k}~${gp.cos[gp.cos.length-1].k}기`:(CIRC[co.k-1]||co.k)):'';
       const top=4+gp.lane*30;
+      if(moved&&!DRAG) co.orig.forEach(g=>{const a=di(g[0]),b=di(g[1]);bars+=`<div class="ghost" style="top:${top}px;left:${a*px}px;width:${Math.max((b-a+1)*px,4)}px">${(b-a+1)*px>40?'당초':''}</div>`});
       if(co.segs.length>1){const a=di(co.segs[0][0]),b=di(co.segs[co.segs.length-1][1]);bars+=`<div class="link" style="top:${top+13}px;left:${a*px}px;width:${(b-a+1)*px}px"></div>`}
       co.segs.forEach((sg,si)=>{const a=di(sg[0]),b=di(sg[1]);const w=(b-a+1)*px;
         const txt=ZOOM=='m'?(w>16?lab:''):(lab+(w>44?' '+md(sg[0])+(sg[1]!=sg[0]?'~'+(+sg[1].slice(8)):''):''));
@@ -335,7 +337,7 @@ grid.addEventListener('pointermove',e=>{
   const b=e.target.closest('.bar'); if(!b){tip.style.display='none';return}
   const c=find(b.dataset.no),co=c.cohorts.find(x=>x.k==b.dataset.k);
   const bad=badDays(c,co), moved=JSON.stringify(co.segs)!=JSON.stringify(co.orig);
-  tip.innerHTML=`<b>${c.no}. ${c.name}</b> ${c.cohorts.length>1?CIRC[co.k-1]:''}<br>${segText(co)} · ${cohortMethod(c,co.k)} · ${perPeople(c)}명 · ${c.owner}`+(moved?`<br>엑셀 원래: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}`:'')+(bad.length?`<br><span style="color:#ff9b9b">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</span>`:'');
+  tip.innerHTML=`<b>${c.no}. ${c.name}</b> ${c.cohorts.length>1?CIRC[co.k-1]:''}<br>${segText(co)} · ${cohortMethod(c,co.k)} · ${perPeople(c)}명 · ${c.owner}`+(moved?`<br>당초계획: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}`:'')+(bad.length?`<br><span style="color:#ff9b9b">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</span>`:'');
   tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-430)+'px';tip.style.top=(e.clientY+16)+'px';
 });
 grid.addEventListener('pointerleave',()=>tip.style.display='none');
@@ -384,7 +386,7 @@ function focusCourse(no){
   openSide(`${c.no}. ${c.name}`,`<div class="muted">${c.site} · ${c.cat||''}${c.cat2?' · '+c.cat2:''} · ${c.method} · ${c.place||''} · 기수당 ${perPeople(c)}명 · ${c.owner}</div>`+
     c.cohorts.map(co=>{const moved=JSON.stringify(co.segs)!=JSON.stringify(co.orig),bad=badDays(c,co);
       return `<div class="item" style="cursor:pointer" onclick="jumpCo('${c.no}',${co.k})"><b>${c.cohorts.length>1?(CIRC[co.k-1]||co.k)+' ':''}${segText(co)}</b> <small>${cohortMethod(c,co.k)}</small>`+
-      (moved?`<br><small style="color:var(--moved)">엑셀 원래: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</small>`:'')+
+      (moved?`<br><small style="color:var(--moved)">당초계획: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</small>`:'')+
       (bad.length?`<br><small style="color:var(--warn)">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</small>`:'')+`</div>`}).join('')+
     `<div class="item">2027 담당: <b>${c.team||'팀 미지정'} · ${c.own27||'담당 미지정'}</b> <button class="btn" style="padding:1px 8px;font-size:13px" onclick="openAssign(find('${c.no}'))">지정·바꾸기</button></div>`+
     `<div class="muted" style="margin-top:8px">항목을 누르면 그 기수로 이동합니다. 날짜를 고치려면 막대를 누르세요.</div>`);
@@ -453,7 +455,7 @@ function openEdit(c,co){
     segs.map((g,i)=>`<div class="segline">토막 ${i+1} <input type="date" min="2027-01-01" max="2027-12-31" value="${g[0]}" data-i="${i}" data-j="0"> ~ <input type="date" min="2027-01-01" max="2027-12-31" value="${g[1]}" data-i="${i}" data-j="1"> ${segs.length>1?`<button class="btn" data-del="${i}">빼기</button>`:''}</div>`).join('')+
     `<div style="margin-top:6px"><button class="btn" id="addSeg">토막 더하기</button></div>
      <div class="segline">방법 <select id="mSel">${['대면','혼합','비대면'].map(m=>`<option ${cohortMethod(c,co.k)==m?'selected':''}>${m}</option>`).join('')}</select> <span class="muted">(이 기수만, 대면 인원 합계에 반영)</span></div>
-     <div class="muted">엑셀 원래 날짜: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</div>
+     <div class="muted">당초계획 날짜: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</div>
      <div class="warnbox" id="dW"></div>`;
     dB.querySelectorAll('input[type=date]').forEach(inp=>inp.onchange=()=>{segs[inp.dataset.i][inp.dataset.j]=inp.value;check()});
     dB.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{segs.splice(+b.dataset.del,1);draw()});
@@ -462,7 +464,7 @@ function openEdit(c,co){
   };
   const check=()=>{const bad=badDays(c,{segs});document.getElementById('dW').textContent=segs.some(g=>g[0]>g[1])?'끝날이 시작날보다 앞섭니다':(bad.length?'⚠ '+bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')+'에 걸림':'')};
   draw();
-  dF.innerHTML=`<button class="btn" id="dOrig">엑셀 원래대로</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
+  dF.innerHTML=`<button class="btn" id="dOrig">당초계획대로</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   dOrig.onclick=()=>{segs.length=0;co.orig.forEach(g=>segs.push([...g]));draw()};
   dNo.onclick=()=>dlg.close();
   dOk.onclick=()=>{ if(segs.some(g=>!g[0]||!g[1]||g[0]>g[1])) return;
@@ -476,7 +478,7 @@ function openEdit(c,co){
 }
 
 // ---------- 2027 담당 지정·현황 ----------
-function teamOf(name){name=(name||'').split(/\s*[,·\/]\s*/)[0];const r=ROSTER.find(x=>x[1]==name);return r?r[0]:''}
+function teamOf(name){name=(name||'').trim().split(/[\s,·\/]+/)[0];const r=ROSTER.find(x=>x[1]==name);return r?r[0]:''}
 function openAssign(c){
   const vis=visible();
   dT.textContent=`2027 담당 지정 — ${c.no}. ${c.name}`;
@@ -490,7 +492,7 @@ function openAssign(c){
   dF.innerHTML=`<button class="btn" id="aClr">비우기</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   aClr.onclick=()=>{aTeam.value='';aOwn.value=''};
   dNo.onclick=()=>dlg.close();
-  dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.split(/\s*[,·\/]\s*/).map(x=>x.trim()).filter(Boolean).join(', ');const all=document.getElementById('aAll');
+  dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean).join(', ');const all=document.getElementById('aAll');
     const L=all&&all.checked?vis:[c];
     setSaving('저장 중…');
     L.forEach(x=>{if(x.team==t&&x.own27==o)return;x.team=t;x.own27=o;saveQ=saveQ.then(()=>API.call('apiAssign',x.no,t,o,WHO||'이름 없음')).then(r=>{VER=r.ver;setSaving('저장됨 '+new Date().toTimeString().slice(0,5))}).catch(e=>setSaving('저장 실패: '+e.message))});
