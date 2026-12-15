@@ -3,7 +3,6 @@
  * - 구글시트에 붙은(컨테이너 바인딩) 스크립트로 만든다.
  * - 'events' 탭: 모든 활동(일정 응답, 장소 제안, 투표, 안건, 채팅, 요약)을 한 줄씩 쌓는다.
  * - 'members' 탭: 방별 참가자(대화명, 비밀번호 해시, 신원 ID, 토큰, 제외 여부). 직접 고치지 말 것.
- * - (선택) 스크립트 속성 ANTHROPIC_API_KEY 를 넣으면 자동 요약이 켜진다.
  *
  * 보안 요약
  * - 비밀번호는 솔트+SHA-256 해시로만 저장한다(원문 저장 안 함). 5회 틀리면 10분 잠금.
@@ -17,7 +16,6 @@ const E_HEADER = ['room', 'type', 'uid', 'nick', 'payload', 'ts', 'cid'];
 const M_HEADER = ['room', 'key', 'nick', 'hash', 'uid', 'token', 'kicked', 'ts'];
 const TYPES = ['room', 'roomedit', 'avail', 'place', 'agenda', 'vote', 'del', 'chat', 'summary'];
 const MAX_PAYLOAD = 12000;
-const DAILY_SUMMARY_CAP = 150;   // 하루 요약 최대 횟수(API 비용 보호)
 const MAX_MEMBERS = 5000;
 const MAX_BAD = 5;               // 비밀번호 연속 오류 허용 횟수
 const LOCK_SEC = 600;            // 초과 시 잠금 시간(초)
@@ -37,10 +35,6 @@ function sheet_(name, header) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function hasKey_() {
-  return !!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
 }
 
 function roomOk_(room) {
@@ -165,7 +159,6 @@ function doPost(e) {
       case 'add': return json_(add_(body));
       case 'kick': return json_(kick_(body));
       case 'admin_list': return json_(adminList_(body));
-      case 'summarize': return json_(summarize_(body));
     }
   } catch (err) {
     return json_({ ok: false, error: 'server_error' });
@@ -187,14 +180,14 @@ function anonId_(room, uid, salt) {
 function pull_(room, since, uid, token, kv) {
   const s = sheet_(EVENTS, E_HEADER);
   const last = s.getLastRow();
-  const out = { ok: true, last: last, ai: hasKey_(), rows: [] };
+  const out = { ok: true, last: last, rows: [] };
   if (!roomOk_(room)) return out;
 
   let me = null;
   if (uid || token) {
     me = auth_(room, uid, token);
     if (!me) return { ok: false, error: 'auth' };
-    if (me.kicked) return { ok: true, kicked: true, last: last, ai: false, rows: [] };
+    if (me.kicked) return { ok: true, kicked: true, last: last, rows: [] };
   }
 
   const kicked = kickedSet_(room);
@@ -374,46 +367,4 @@ function kick_(b) {
   } finally {
     lock.releaseLock();
   }
-}
-
-/* ---------- AI 요약 ---------- */
-
-function summarize_(b) {
-  const room = String(b.room || '');
-  if (!roomOk_(room)) return { ok: false, error: 'bad_room' };
-  const uid = clean_(b.uid, 40);
-  const me = auth_(room, uid, String(b.token || ''));
-  if (!me) return { ok: false, error: 'auth' };
-  if (me.kicked) return { ok: false, error: 'kicked' };
-
-  const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
-  if (!key) return { ok: false, error: 'no_key' };
-  const cache = CacheService.getScriptCache();
-  if (cache.get('sum_' + room)) return { ok: false, error: 'too_fast' };
-  cache.put('sum_' + room, '1', 120);
-
-  const props = PropertiesService.getScriptProperties();
-  const dayKey = 'cnt_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
-  const used = Number(props.getProperty(dayKey) || 0);
-  if (used >= DAILY_SUMMARY_CAP) return { ok: false, error: 'daily_cap' };
-  props.setProperty(dayKey, String(used + 1));
-
-  const text = String(b.text || '').slice(0, 30000);
-  const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
-    method: 'post',
-    contentType: 'application/json',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    payload: JSON.stringify({
-      model: 'claude-sonnet-5-5',
-      max_tokens: 2500,
-      messages: [{ role: 'user', content: String(b.prompt || '').slice(0, 4000) + '\n\n' + text }]
-    }),
-    muteHttpExceptions: true
-  });
-  if (res.getResponseCode() !== 200) return { ok: false, error: 'api_' + res.getResponseCode() };
-  const data = JSON.parse(res.getContentText());
-  const out = (data.content || []).map(function (c) { return c.text || ''; }).join('').trim();
-  if (!out) return { ok: false, error: 'empty' };
-  append_(room, 'summary', uid, b.nick, { text: out }, clean_(b.cid, 40));
-  return { ok: true };
 }

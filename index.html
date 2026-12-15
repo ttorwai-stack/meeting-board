@@ -210,7 +210,6 @@ const backend = DEMO ? {
     let k = demoKick(ROOM).filter(u => u !== b.target); if (b.on !== false) k.push(b.target);
     ls.set('mb_demo_kick_' + ROOM, JSON.stringify(k)); return { ok:true };
   },
-  async summarize(){ return {ok:false, error:'no_key'}; }
 } : (() => {
   const post = async body => {
     const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) });
@@ -222,7 +221,6 @@ const backend = DEMO ? {
     add: ev => post({ action:'add', ...ev, token:TOKEN }),
     adminList: () => post({ action:'admin_list', room:ROOM, uid:UID, token:TOKEN }),
     kick: b => post({ action:'kick', room:ROOM, uid:UID, token:TOKEN, ...b }),
-    summarize: b => post({ action:'summarize', ...b, token:TOKEN })
   };
 })();
 
@@ -233,7 +231,6 @@ let serverCids = new Set();
 let lastN = 1;
 let lastKv = '';
 let kickedOut = false;
-let aiOn = false;
 let online = true;
 let loaded = false;
 let draftAvail = null;      // 달력 클릭 직후 임시 상태
@@ -338,7 +335,6 @@ async function poll(){
       setOnline(true);
       if (r.kicked){ showKicked(); }
       else {
-        aiOn = !!r.ai;
         if (r.reset){ server = []; serverCids = new Set(); }
         if (r.kv != null) lastKv = r.kv;
         let changed = !loaded || !!r.reset;
@@ -352,7 +348,6 @@ async function poll(){
         pending = pending.filter(p => !(p.sent && serverCids.has(p.cid)));
         loaded = true;
         if (changed || before !== pending.length) render();
-        maybeAuto();
       }
     }
   } catch(err){ setOnline(false); }
@@ -751,7 +746,7 @@ function renderPlaces(){
 }
 function renderAgenda(){
   const list = Object.values(S.agenda).sort((a,b) => a.n - b.n);
-  if (!list.length){ $('#agenda').innerHTML = '<div class="empty">아직 안건이 없어요. 논의하고 싶은 주제를 추가해 주세요.<br>쌓인 안건은 요약 탭에서 AI가 묶어서 정리해 줘요.</div>'; return; }
+  if (!list.length){ $('#agenda').innerHTML = '<div class="empty">아직 안건이 없어요. 논의하고 싶은 주제를 추가해 주세요.</div>'; return; }
   flipRender($('#agenda'), list.map((a,i) => {
     const t = tally(a.id);
     return `<div class="item" data-id="${esc(a.id)}">
@@ -833,43 +828,9 @@ function mdLite(t){
 }
 function renderSummary(){
   const s = S.summary;
-  $('#sumhint').textContent = s
-    ? (aiOn ? '대화·투표 등 활동이 잠시 멈추면 자동으로 다시 정리돼요.' : '')
-    : (aiOn ? '아직 요약이 없어요. 활동이 어느 정도 쌓이고 잠시 멈추면 자동으로 정리돼요.' : '아직 요약이 없어요. 방장이 정리해서 올리면 여기에 표시돼요.');
+  $('#sumhint').textContent = s ? '' : '아직 요약이 없어요. 방장이 정리해서 올리면 여기에 표시돼요.';
   $('#sumout').innerHTML = s ? `<div class="muted" style="margin-bottom:5px">${new Date(s.ts).toLocaleString('ko-KR')} 기준</div><div class="sumbox">${mdLite(s.text)}</div>` : '';
 }
-async function callSummarize(){
-  return backend.summarize({ room:ROOM, uid:UID, nick:NICK, cid:rid(14), prompt:SUM_PROMPT, text:summaryPayload() });
-}
-async function makeAISummary(){
-  const b = $('#aisum'); b.disabled = true; b.textContent = '요약 중… (10~30초)';
-  try {
-    const r = await callSummarize();
-    if (!r.ok) toast(r.error==='too_fast' ? '방금 요약했어요. 잠시 후 다시 눌러 주세요' : '요약에 실패했어요 (' + (r.error||'오류') + ')');
-    else { await poll(); toast('요약이 갱신됐어요'); }
-  } catch(err){ toast('요약에 실패했어요'); }
-  b.disabled = false; b.textContent = '✨ 지금 요약 갱신';
-}
-
-/* 자동 요약: 활동이 멈추면(조용한 시간) 접속 중인 누군가의 화면이 알아서 요청한다. 서버가 중복·횟수를 제한. */
-let AUTO_QUIET_MS = 90000, AUTO_GAP_MS = 300000, autoBusy = false;
-async function maybeAuto(){
-  if (!aiOn || !loaded || !S || !S.room || autoBusy || !S.lastAct) return;
-  const failAt = Number(ls.get('mb_autofail_' + ROOM)) || 0;
-  if (Date.now() - failAt < 600000) return;
-  const sumTs = S.summary ? S.summary.ts : 0;
-  if (S.lastAct <= sumTs) return;                         // 새 활동 없음
-  if (Date.now() - S.lastAct < AUTO_QUIET_MS) return;     // 아직 활동 중
-  if (sumTs && Date.now() - sumTs < AUTO_GAP_MS) return;  // 너무 잦은 갱신 방지
-  autoBusy = true;
-  try {
-    const r = await callSummarize();
-    if (r.ok) await poll();
-    else if (r.error !== 'too_fast') ls.set('mb_autofail_' + ROOM, String(Date.now()));
-  } catch(err){ ls.set('mb_autofail_' + ROOM, String(Date.now())); }
-  autoBusy = false;
-}
-
 /* ---------- 관리 (방장 전용) ---------- */
 async function openAdmin(){
   if (S.hostUid !== UID) return;
@@ -889,7 +850,6 @@ async function openAdmin(){
     <div id="adlist" class="muted">불러오는 중…</div>
     <h2 style="margin-top:16px">요약 도구</h2>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button class="btn pri ${aiOn ? '' : 'hide'}" id="aisum">✨ 지금 요약 갱신</button>
       <button class="btn" id="cpsum">요약용 텍스트 복사</button>
       <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">Claude 열기 ↗</a>
     </div>
@@ -911,7 +871,6 @@ async function openAdmin(){
     send('roomedit', { title, start:s, end:e });
     toast('회의 설정을 저장했어요');
   };
-  $('#aisum').onclick = makeAISummary;
   $('#cpsum').onclick = () => copyText(SUM_PROMPT + '\n\n' + summaryPayload());
   $('#postsum').onclick = () => {
     const v = $('#manual').value.trim(); if (!v) return toast('올릴 요약을 붙여넣어 주세요');

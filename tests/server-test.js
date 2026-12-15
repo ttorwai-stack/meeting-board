@@ -80,9 +80,9 @@ ok('복원 후 기록 다시 표시', post({ action: 'pull', room, since: 1, uid
 // 옛 참가자 내보내기
 ok('옛 참가자(등록 안 된 uid) 내보내기', post({ action: 'kick', room, uid: A.uid, token: A.token, target: 'legacyzzzz99' }).ok === true);
 
-// 8) 요약 제한
-const noKey = post({ action: 'summarize', room, uid: A.uid, token: A.token, prompt: 'p', text: 't', cid: cid() });
-ok('API 키 없으면 no_key', noKey.error === 'no_key');
+// 8) AI 요약 기능은 삭제됨: 요청해도 없는 기능으로 처리
+const gone = post({ action: 'summarize', room, uid: A.uid, token: A.token, prompt: 'p', text: 't', cid: cid() });
+ok('summarize 요청은 unknown_action', gone.error === 'unknown_action');
 console.log('\nALL SERVER TESTS PASSED');
 
 // 제외 명단이 바뀌면 열려 있는 다른 화면도 처음부터 다시 받게 됨(kv)
