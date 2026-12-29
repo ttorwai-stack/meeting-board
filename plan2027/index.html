@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26344a">
 <title>2027 연간 연수 일정 조정판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -94,6 +95,28 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
 .warnbox{color:var(--warn);font-weight:700}
 #foot{position:fixed;left:0;right:0;bottom:0;height:22px;font-size:11.5px;color:var(--sub);text-align:center;line-height:22px;background:var(--bg)}
 #saving{font-size:13px;color:var(--sub)}
+#foot{display:flex;justify-content:center;gap:10px;white-space:nowrap;padding:0 10px}#foot .h{overflow:hidden;text-overflow:ellipsis;min-width:0}#foot .p{flex:none}
+.gate{max-width:420px;margin:60px auto;padding:0 20px;text-align:center;line-height:1.6;color:var(--sub)}.gate b{display:block;font-size:18px;color:var(--ink);margin-bottom:4px}.gate .btn{margin-top:14px;padding:9px 18px;background:var(--head);color:var(--headink);border-color:var(--head)}
+/* 알림: 고치기 창이 떠 있어도 그 위(맨 위 층)에 보이게 popover */
+#note{position:fixed;inset:auto 0 40px 0;margin:auto;width:fit-content;max-width:min(560px,calc(100vw - 32px));border:0;border-radius:8px;padding:11px 16px;background:#1b2330;color:#fff;font-size:14.5px;line-height:1.5;word-break:keep-all;z-index:90}
+#note.bad{background:#b3261e}#note:not(.on){display:none}
+/* ---------- 폰: 달마다 줄 목록으로 보기만(고치기는 PC) ---------- */
+#mv{display:none}
+@media (max-width:700px),(pointer:coarse) and (max-width:1000px){
+html,body{height:auto}body{overflow-x:clip}
+#top,#stats,#chips,#wrap,#foot,#side,#tip{display:none!important}
+#mv{display:block;min-height:100dvh;touch-action:pan-y}
+#mv header{position:sticky;top:0;z-index:5;background:var(--head);color:var(--headink);font-weight:800;font-size:17px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+#mv .mbar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:8px;align-items:center;padding:12px 16px 8px;max-width:680px;margin:auto}
+#mv .mbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:18px;padding:0}#mv .mbar button:disabled{opacity:.35}
+#mv select,#mv input{font-size:16px;height:40px;min-width:0;width:100%}
+#mL{max-width:680px;margin:auto;padding:0 16px 20px}#mL .sum{color:var(--sub);font-size:14px;margin:4px 0 8px}
+.mc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14.5px;line-height:1.45}
+.mc .d{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sub)}.mc b{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.mc .i{grid-column:2;font-size:13px;color:var(--sub);word-break:keep-all}.mc .r{color:var(--warn)}
+.mc .all{grid-column:1/-1;margin-top:4px;padding:2px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}.mc .all span:nth-child(odd){font-weight:700;white-space:nowrap}
+.mc.q{display:block}.mc.q .i{display:block}
+#mv footer{text-align:center;font-size:12px;color:var(--sub);padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -115,11 +138,13 @@ dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;ga
 </div>
 <div id="stats"></div>
 <div id="chips"></div>
-<div id="wrap"><div id="grid"></div></div>
+<div id="wrap"><div id="grid"><div class="gate">불러오는 중…</div></div></div>
+<div id="mv"></div>
+<div id="note" popover="manual" role="status"></div>
 <div id="tip"></div>
 <div id="side"><header><span id="sideT"></span><button class="btn" onclick="closeSide()">닫기</button></header><div class="body" id="sideB"></div></div>
 <dialog id="dlg"><header id="dT"></header><div class="body" id="dB"></div><footer id="dF"></footer></dialog>
-<div id="foot">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · 키보드: Tab 다음 기수, ↑↓ 위아래 과정, ←→ 하루씩 옮김(Shift 1주), Enter 고치기, Esc 닫기/뒤로, M·W·D 월주일 · 빈 곳 끌기 = 화면 이동 · 칸·머리글 클릭 = 좁혀 보기 · Prompted by kidsreturn_79</div>
+<div id="foot"><span class="h">막대를 끌면 그 기수가 통째로 옮겨집니다(일수 그대로) · Shift 누르고 끌면 그 토막만 · 막대 클릭 = 날짜 직접 입력 · 키보드: Tab 다음 기수, ↑↓ 위아래 과정, ←→ 하루씩 옮김(Shift 1주), Enter 고치기, Esc 닫기/뒤로, M·W·D 월주일 · 빈 곳 끌기 = 화면 이동 · 칸·머리글 클릭 = 좁혀 보기</span><span class="p">Prompted by kidsreturn_79</span></div>
 <script>
 // ---------- data ----------
 let COURSES=[], ROSTER=[], VER=0, WHO=localStorage.getItem('ysWho')||'';
@@ -154,24 +179,45 @@ const O27=c=>(c.own27||'').split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean);
 const perPeople=c=>Math.round((c.people||0)/Math.max(1,c.cohorts.length));
 // ---------- server bridge ----------
 const API_URL='https://script.google.com/macros/s/AKfycbx0Smzbb2ngLixN2Qro7XzqF4YMFsepF_frIU2XHOHWfgJEasezGJz33jiSR_W5C4uOzw/exec';
-const API=window.MOCK?{call:(fn,...a)=>window.MOCK[fn](...a)}:{call:async(fn,...a)=>{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args:a})}).then(x=>x.json());if(!r.ok)throw new Error(r.e);return r.r}};
+/* 화면에 넣는 글자는 모두 esc를 거침: 누구나 이름·팀을 적을 수 있는 판이라 <…> 같은 글자가 코드로 돌면 안 됨 */
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), J=JSON.stringify;
+const API=window.MOCK?{call:(fn,...a)=>window.MOCK[fn](...a)}:{call:async(fn,...a)=>{
+  let r;try{r=await fetch(API_URL,{method:'POST',body:J({fn,args:a})})}catch(e){throw new Error('인터넷 연결을 확인해 주세요.')}
+  try{r=await r.json()}catch(e){throw new Error('서버가 잠깐 답하지 못했습니다. 잠시 뒤 다시 해 주세요.')}
+  if(!r.ok)throw new Error(String(r.e).replace(/^(Error|Exception):\s*/,''));return r.r}};
+function apply(r){COURSES=r.courses;ROSTER=r.roster||[];VER=r.ver;STALE=false;fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty()}
 async function load(){
-  const r=await API.call('apiLoad'); COURSES=r.courses; ROSTER=r.roster||[]; VER=r.ver; fillFilters(); render();
+  try{apply(await API.call('apiLoad'))}
+  catch(e){const h=`<div class="gate"><b>불러오지 못했습니다</b>${esc(e.message)}<br><button class="btn" onclick="this.disabled=true;load()">다시 불러오기</button></div>`;grid.innerHTML=h;document.getElementById('mv').innerHTML=h}
 }
-let saveQ=Promise.resolve();
-function save(c,co,oldSegs,why){
-  setSaving('저장 중…');
-  saveQ=saveQ.then(()=>API.call('apiMove',c.no,co.k,JSON.stringify(co.segs),JSON.stringify(oldSegs),WHO||'이름 없음',why||'',VER))
-   .then(r=>{VER=r.ver;setSaving('저장됨 '+new Date().toTimeString().slice(0,5));if(r.conflict){toast('다른 사람이 같은 기수를 먼저 바꿨습니다. 최신으로 다시 불러옵니다.');load();}})
-   .catch(e=>{setSaving('저장 실패: '+e.message);});
+/* 저장은 차례로 하나씩. 못 하면 화면도 저장 전으로 되돌리고 까닭을 알림.
+   내 저장 사이에 남의 수정이 끼었으면(판 번호가 건너뜀) 다 끝난 뒤 새로 받음 */
+let saveQ=Promise.resolve(),PEND=0,STALE=false,LOADING=false;
+const busyNow=()=>PEND>0||!!DRAG||KM.size>0||dlg.open;
+function queue(job,fail){
+  PEND++;setSaving('저장 중…');
+  return saveQ=saveQ.then(job).then(r=>{if(r.ver>VER+1)STALE=true;VER=r.ver;setSaving('저장됨 '+new Date().toTimeString().slice(0,5))},e=>{setSaving('저장하지 못했습니다');fail(e)}).then(()=>{PEND--;freshen()});
+}
+function save(c,co,oldSegs,why,again){
+  if(co.sv==null)co.sv=J(oldSegs); /* 서버에 있는 날짜 */
+  const want=J(co.segs);co.n=(co.n||0)+1;
+  return queue(()=>API.call('apiMove',c.no,co.k,want,co.sv,WHO||'이름 없음',why||'',VER).then(r=>{co.n--;co.sv=want;if(r.conflict){STALE=true;note('다른 사람도 방금 같은 기수를 바꿨습니다. 내 날짜로 저장했으니 [변경 기록]에서 확인해 주세요.')}return r}),
+    e=>{co.n--;if(!co.n){co.segs=JSON.parse(co.sv);render()} again?again(e):note('저장하지 못해 원래 자리로 되돌렸습니다. '+e.message,1)});
 }
 function setSaving(t){document.getElementById('saving').textContent=t}
-function toast(t){setSaving(t)}
-setInterval(async()=>{ try{const r=await API.call('apiVer'); if(r>VER&&!DRAG&&!KM.size){const x=await API.call('apiLoad');COURSES=x.courses;ROSTER=x.roster||[];VER=x.ver;fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();setSaving('다른 사람 수정 반영됨');}}catch(e){} },15000);
+let NT=null;function note(t,bad){const n=document.getElementById('note');n.textContent=t;n.className='on'+(bad?' bad':'');try{n.hidePopover()}catch(e){}try{n.showPopover()}catch(e){}clearTimeout(NT);NT=setTimeout(()=>{n.className='';try{n.hidePopover()}catch(e){}},bad?9000:6000)}
+/* 남의 수정 반영: 내가 끌거나 창을 열어 두었거나 저장 중이면 끝난 뒤에 */
+async function freshen(){
+  if(!STALE||LOADING||busyNow())return;LOADING=true;const v=VER;
+  try{const r=await API.call('apiLoad');if(!busyNow()&&VER===v){apply(r);setSaving('다른 사람 수정 반영됨')}}catch(e){}
+  LOADING=false;
+}
+async function tick(){if(document.hidden||busyNow())return;try{if(await API.call('apiVer')>VER)STALE=true}catch(e){}freshen()}
+setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
 // ---------- filters ----------
 function fillFilters(){
   const s=new Set(),o=new Set(); COURSES.forEach(c=>{c.cat2&&s.add(c.cat2);c.owner&&o.add(c.owner)});
-  const f=(id,set,lab)=>{const el=document.getElementById(id),v=el.value;el.innerHTML=`<option value="">${lab}</option>`+[...set].sort().map(x=>`<option>${x}</option>`).join('');el.value=v};
+  const f=(id,set,lab)=>{const el=document.getElementById(id),v=el.value;el.innerHTML=`<option value="">${lab}</option>`+[...set].sort().map(x=>`<option>${esc(x)}</option>`).join('');el.value=v};
   f('fCat2',s,'구분2 전체');f('fOwn',o,'기존 담당 전체');
   const t=new Set(ROSTER.map(r=>r[0]).filter(Boolean)),p=new Set(ROSTER.map(r=>r[1]));COURSES.forEach(c=>{c.team&&t.add(c.team);O27(c).forEach(x=>p.add(x))});
   f('fTeam',t,'2027 팀 전체');f('fOwn27',p,'2027 담당 전체');
@@ -213,7 +259,7 @@ function visible(){
   return L;
 }
 function renderChips(n){
-  const ch=[];const add=(t,k)=>ch.push(`<span class="chip" data-clear="${k}">${t}<b>×</b></span>`);
+  const ch=[];const add=(t,k)=>ch.push(`<span class="chip" data-clear="${k}">${esc(t)}<b>×</b></span>`);
   if(F.site)add('주관: '+F.site,'site');if(F.cat)add('구분: '+F.cat,'cat');if(F.cat2)add('구분2: '+F.cat2,'cat2');if(F.own)add('기존 담당: '+F.own,'own');if(F.team)add('2027 팀: '+(F.team=='-'?'미지정':F.team),'team');if(F.own27)add('2027 담당: '+(F.own27=='-'?'미지정':F.own27),'own27');if(F.meth)add('방법: '+F.meth,'meth');
   if(F.q)add('찾기: '+F.q,'q');if(F.no!=null)add('과정: '+F.no+'번','no');
   if(F.range)add('기간: '+md(ds(F.range[0]))+(F.range[1]!=F.range[0]?'~'+md(ds(F.range[1])):'')+' 에 운영하는 과정','range');
@@ -262,7 +308,35 @@ function renderStats(W){
 }
 // ---------- render ----------
 let LEFTW=0, DRAG=null, SEL=null, L_VIS=[];
+/* 폰: 한 달에 운영하는 기수를 날짜 순 줄 목록으로. 찾기에 적으면 열두 달 전체에서 과정·담당을 찾음. 고치기는 PC */
+const MQ=matchMedia('(max-width:700px),(pointer:coarse) and (max-width:1000px)');MQ.addEventListener('change',()=>COURSES.length&&render());
+const NOW=new Date();let MM=NOW.getFullYear()==2027?NOW.getMonth()+1:1,MOPEN='';
+const mdw=x=>md(x)+'('+'일월화수목금토'[dow(di(x))]+')', span=g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'');
+const gName=(c,ks)=>c.cohorts.length<2?'':ks.length>1?`${ks[0]}~${ks[ks.length-1]}기`:CIRC[ks[0]-1]||ks[0]+'기';
+function mGroups(c){const L=[];c.cohorts.forEach(co=>{const key=J(co.segs),g=L.find(x=>x.key==key);if(g)g.ks.push(co.k);else L.push({key,ks:[co.k],co})});return L.sort((a,b)=>a.co.segs[0][0]<b.co.segs[0][0]?-1:1)}
+function mAll(c){return `<div class="all">${mGroups(c).map(g=>{const co=g.co,mv=J(co.segs)!=J(co.orig);return `<span>${gName(c,g.ks)||'날짜'}</span><span>${co.segs.map(x=>mdw(x[0])+(x[1]!=x[0]?'~'+mdw(x[1]):'')).join(', ')}${mv?` <span class="r" style="font-weight:400">당초 ${co.orig.map(span).join(', ')}</span>`:''}</span>`}).join('')}</div>`}
+function mInfo(c,ks){return [esc(c.site),ks?cohortMethod(c,ks[0]):esc(c.method),c.long?'장기 과정':'기수당 '+perPeople(c)+'명',esc(c.own27||c.owner)].filter(Boolean).join(' · ')}
+function renderM(){
+  const v=document.getElementById('mv');
+  if(!document.getElementById('mL')){v.innerHTML=`<header>2027 연간 연수 일정</header><div class="mbar"><button id="mPrev" aria-label="앞 달">‹</button><select id="mMon" aria-label="달">${[...Array(12)].map((_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('')}</select><button id="mNext" aria-label="다음 달">›</button><input id="mQ" type="text" placeholder="과정·담당 찾기" enterkeyhint="search"></div><div id="mL"></div><footer>Prompted by kidsreturn_79</footer>`;
+    const to=m=>{if(m<1||m>12)return;MM=m;MOPEN='';drawM();scrollTo(0,0)};mPrev.onclick=()=>to(MM-1);mNext.onclick=()=>to(MM+1);mMon.onchange=()=>to(+mMon.value);mQ.oninput=()=>{MOPEN='';drawM()};
+    mL.onclick=e=>{const r=e.target.closest('.mc');if(!r||r.classList.contains('q'))return;MOPEN=MOPEN==r.dataset.key?'':r.dataset.key;drawM()};
+    let sx=0,sy=0;mL.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});mL.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>70&&Math.abs(t.clientY-sy)<40&&!mQ.value.trim())to(MM+(dx<0?1:-1))},{passive:true})}
+  drawM();
+}
+function drawM(){
+  const q=mQ.value.trim();mMon.value=MM;mPrev.disabled=!!q||MM<2;mNext.disabled=!!q||MM>11;mMon.disabled=!!q;
+  if(q){const L=COURSES.filter(c=>[c.name,c.owner,c.own27,c.team,c.cat2].some(x=>String(x||'').includes(q))||String(c.no)==q);
+    mL.innerHTML=`<div class="sum">${L.length}개 과정</div>`+(L.map(c=>`<div class="mc q" data-ks="${c.cohorts.map(x=>x.k).join(',')}"><b>${esc(c.name)}</b><span class="i">${mInfo(c)}</span>${mAll(c)}</div>`).join('')||'<div class="gate">찾는 과정이 없습니다.</div>');return}
+  const a=di(`2027-${String(MM).padStart(2,'0')}-01`),b=MM<12?di(`2027-${String(MM+1).padStart(2,'0')}-01`)-1:DAYS-1,L=[];
+  COURSES.forEach(c=>mGroups(c).forEach(g=>{const hit=g.co.segs.filter(x=>di(x[0])<=b&&di(x[1])>=a);if(hit.length)L.push({c,g,hit})}));
+  L.sort((x,y)=>(y.c.long?1:0)-(x.c.long?1:0)||(x.hit[0][0]<y.hit[0][0]?-1:x.hit[0][0]>y.hit[0][0]?1:0));
+  const n=L.reduce((s,x)=>s+x.g.ks.length,0),p=L.reduce((s,x)=>s+x.g.ks.length*perPeople(x.c),0);
+  mL.innerHTML=`<div class="sum">${MM}월에 운영하는 기수 ${n} · 인원 ${p.toLocaleString()}명</div>`+(L.map(({c,g,hit})=>{const key=c.no+'/'+g.ks[0],on=MOPEN==key,mv=J(g.co.segs)!=J(g.co.orig);
+    return `<div class="mc${on?' on':''}" data-key="${esc(key)}" data-ks="${g.ks.join(',')}"><span class="d">${hit.map(span).join('<br>')}</span><b>${esc(c.name.replace(/\s*\([\d~기, ]+\)\s*$/,''))} ${gName(c,g.ks)}</b><span class="i">${mInfo(c,g.ks)}${mv?` · <span class="r">당초 ${g.co.orig.map(span).join(', ')}</span>`:''}</span>${on?mAll(c):''}</div>`}).join('')||'<div class="gate">이달에 운영하는 과정이 없습니다.</div>');
+}
 function render(){
+  if(MQ.matches)return renderM();
   const px=PX[ZOOM], W=DAYS*px, L=L_VIS=visible(), warn=warnings(); renderStats(warn); renderChips(L.length); setTimeout(fitWrap);
   const g=document.getElementById('grid'); document.documentElement.style.setProperty('--rh',RH+'px');
   const sh=(k,cls,t)=>`<div class="${cls}" data-sort="${k}" title="눌러 정렬 (다시 누르면 반대로)">${t}${SORT.key==k?(SORT.dir>0?' ▲':' ▼'):''}</div>`;
@@ -319,9 +393,9 @@ function render(){
       if(co.segs.length>1){const a=di(co.segs[0][0]),b=di(co.segs[co.segs.length-1][1]);bars+=`<div class="link" style="top:${top+13}px;left:${a*px}px;width:${(b-a+1)*px}px"></div>`}
       co.segs.forEach((sg,si)=>{const a=di(sg[0]),b=di(sg[1]);const w=(b-a+1)*px;
         const txt=ZOOM=='m'?(w>16?lab:''):(lab+(w>44?' '+md(sg[0])+(sg[1]!=sg[0]?'~'+(+sg[1].slice(8)):''):''));
-        bars+=`<div class="bar ${cls} ${moved?'moved':''} ${bad?'bad':''} ${SEL&&SEL[0]==c.no&&(','+ks+',').includes(','+SEL[1]+',')?'sel':''}" data-no="${c.no}" data-k="${co.k}" data-ks="${ks}" data-si="${si}" style="top:${top}px;left:${a*px}px;width:${Math.max(w,4)}px">${c.long?c.name.replace(/\s*\(.*$/,'')+' '+md(sg[0])+'~'+md(sg[1]):txt}</div>`});
+        bars+=`<div class="bar ${cls} ${moved?'moved':''} ${bad?'bad':''} ${SEL&&SEL[0]==c.no&&(','+ks+',').includes(','+SEL[1]+',')?'sel':''}" data-no="${c.no}" data-k="${co.k}" data-ks="${ks}" data-si="${si}" style="top:${top}px;left:${a*px}px;width:${Math.max(w,4)}px">${c.long?esc(c.name.replace(/\s*\(.*$/,''))+' '+md(sg[0])+'~'+md(sg[1]):txt}</div>`});
     });
-    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${c.site}" title="${c.site}만 보기">${c.site}</div><div class="c-cat1" data-f="cat" data-v="${c.cat||''}" title="${c.cat}만 보기">${c.cat||''}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${c.cat2}" title="${c.cat2}만 보기"`:''}>${c.cat2||''}</div><div class="c-name" data-no="${c.no}" title="${c.name} — 눌러서 이 과정 날짜만 보기"><span>${c.name}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${c.method} / ${c.place}">${c.method}</div><div class="c-own" data-f="own" data-v="${c.owner}" title="기존 담당 ${c.owner}만 보기">${c.owner}</div>${c.team?`<div class="c-team" data-f="team" data-v="${c.team}" title="${c.team}만 보기">${c.team}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-team none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}${c.own27?`<div class="c-o27" title="${c.own27}">${O27(c).map(x=>`<span data-f="own27" data-v="${x}" title="${x} 담당만 보기">${x}</span>`).join(',')}<span class="ed" data-asg="${c.no}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-o27 none" data-asg="${c.no}" title="2027 담당 지정">＋</div>`}</div><div class="lane" style="width:${W}px">${bars}</div></div>`;
+    rows+=`<div class="row" data-no="${c.no}" style="height:${rh}px"><div class="left"><div class="c-no">${c.no}</div><div class="c-site" data-f="site" data-v="${esc(c.site)}" title="${esc(c.site)}만 보기">${esc(c.site)}</div><div class="c-cat1" data-f="cat" data-v="${esc(c.cat)}" title="${esc(c.cat)}만 보기">${esc(c.cat)}</div><div class="c-cat" ${c.cat2?`data-f="cat2" data-v="${esc(c.cat2)}" title="${esc(c.cat2)}만 보기"`:''}>${esc(c.cat2)}</div><div class="c-name" data-no="${esc(c.no)}" title="${esc(c.name)} — 눌러서 이 과정 날짜만 보기"><span>${esc(c.name)}</span></div><div class="c-gi">${c.cohorts.length}</div><div class="c-pp">${perPeople(c)}명</div><div class="c-meth" title="${esc(c.method)} / ${esc(c.place)}">${esc(c.method)}</div><div class="c-own" data-f="own" data-v="${esc(c.owner)}" title="기존 담당 ${esc(c.owner)}만 보기">${esc(c.owner)}</div>${c.team?`<div class="c-team" data-f="team" data-v="${esc(c.team)}" title="${esc(c.team)}만 보기">${esc(c.team)}<span class="ed" data-asg="${esc(c.no)}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-team none" data-asg="${esc(c.no)}" title="2027 담당 지정">＋</div>`}${c.own27?`<div class="c-o27" title="${esc(c.own27)}">${O27(c).map(x=>`<span data-f="own27" data-v="${x}" title="${x} 담당만 보기">${x}</span>`).join(',')}<span class="ed" data-asg="${esc(c.no)}" title="2027 담당 바꾸기">✎</span></div>`:`<div class="c-o27 none" data-asg="${esc(c.no)}" title="2027 담당 지정">＋</div>`}</div><div class="lane" style="width:${W}px">${bars}</div></div>`;
   });
   g.innerHTML=h+`<div style="position:relative">${`<div style="position:absolute;top:0;bottom:0;left:${LEFTW}px;width:${W}px;pointer-events:none">${bg}</div>`}${rows}</div>`;
   g.style.width=(900+W)+'px';
@@ -337,7 +411,7 @@ grid.addEventListener('pointermove',e=>{
   const b=e.target.closest('.bar'); if(!b){tip.style.display='none';return}
   const c=find(b.dataset.no),co=c.cohorts.find(x=>x.k==b.dataset.k);
   const bad=badDays(c,co), moved=JSON.stringify(co.segs)!=JSON.stringify(co.orig);
-  tip.innerHTML=`<b>${c.no}. ${c.name}</b> ${c.cohorts.length>1?CIRC[co.k-1]:''}<br>${segText(co)} · ${cohortMethod(c,co.k)} · ${perPeople(c)}명 · ${c.owner}`+(moved?`<br>당초계획: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}`:'')+(bad.length?`<br><span style="color:#ff9b9b">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</span>`:'');
+  tip.innerHTML=`<b>${esc(c.no)}. ${esc(c.name)}</b> ${c.cohorts.length>1?CIRC[co.k-1]:''}<br>${segText(co)} · ${cohortMethod(c,co.k)} · ${perPeople(c)}명 · ${esc(c.owner)}`+(moved?`<br>당초계획: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}`:'')+(bad.length?`<br><span style="color:#ff9b9b">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</span>`:'');
   tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-430)+'px';tip.style.top=(e.clientY+16)+'px';
 });
 grid.addEventListener('pointerleave',()=>tip.style.display='none');
@@ -358,6 +432,7 @@ function onDrag(e){
 grid.addEventListener('pointerup',e=>{
   if(!DRAG) return; const D=DRAG; DRAG=null;
   if(!D.moved||!D.d){ SEL=[D.c.no,D.co.k]; openEdit(D.c,D.co); render(); return;}
+
   const sh=g=>[ds(di(g[0])+D.d),ds(di(g[1])+D.d)];
   const ns=D.orig.map((g,i)=>(!D.only||i==D.si)?sh(g):g).sort((a,b)=>a[0]<b[0]?-1:1);
   if(ns.some(g=>di(g[0])<0||di(g[1])>=DAYS)){render();setSaving('2027년 밖으로는 못 옮깁니다');return}
@@ -365,6 +440,7 @@ grid.addEventListener('pointerup',e=>{
   SEL=[D.c.no,D.co.k]; render();
 });
 
+grid.addEventListener('pointercancel',()=>{if(DRAG){DRAG=null;render();freshen()}});
 // ---------- drill-down clicks / sort / pan ----------
 let PAN=null, PANNED=false;
 const wrapEl=document.getElementById('wrap');
@@ -383,12 +459,12 @@ function focusCourse(no){
   const c=find(no); side.dataset.kind='course'; const [a,b]=spanOf(c);
   const z=c.long?'w':(b-a<=45?'d':'w');
   setView({F:{no:c.no},ZOOM:z},{day:a,top:0});
-  openSide(`${c.no}. ${c.name}`,`<div class="muted">${c.site} · ${c.cat||''}${c.cat2?' · '+c.cat2:''} · ${c.method} · ${c.place||''} · 기수당 ${perPeople(c)}명 · ${c.owner}</div>`+
+  openSide(`${c.no}. ${c.name}`,`<div class="muted">${esc(c.site)} · ${esc(c.cat)}${c.cat2?' · '+esc(c.cat2):''} · ${esc(c.method)} · ${esc(c.place)} · 기수당 ${perPeople(c)}명 · ${esc(c.owner)}</div>`+
     c.cohorts.map(co=>{const moved=JSON.stringify(co.segs)!=JSON.stringify(co.orig),bad=badDays(c,co);
       return `<div class="item" style="cursor:pointer" onclick="jumpCo('${c.no}',${co.k})"><b>${c.cohorts.length>1?(CIRC[co.k-1]||co.k)+' ':''}${segText(co)}</b> <small>${cohortMethod(c,co.k)}</small>`+
       (moved?`<br><small style="color:var(--moved)">당초계획: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</small>`:'')+
       (bad.length?`<br><small style="color:var(--warn)">⚠ ${bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')}</small>`:'')+`</div>`}).join('')+
-    `<div class="item">2027 담당: <b>${c.team||'팀 미지정'} · ${c.own27||'담당 미지정'}</b> <button class="btn" style="padding:1px 8px;font-size:13px" onclick="openAssign(find('${c.no}'))">지정·바꾸기</button></div>`+
+    `<div class="item">2027 담당: <b>${esc(c.team||'팀 미지정')} · ${esc(c.own27||'담당 미지정')}</b> <button class="btn" style="padding:1px 8px;font-size:13px" onclick="openAssign(find('${c.no}'))">지정·바꾸기</button></div>`+
     `<div class="muted" style="margin-top:8px">항목을 누르면 그 기수로 이동합니다. 날짜를 고치려면 막대를 누르세요.</div>`);
 }
 function jumpCo(no,k){const c=find(no),co=c.cohorts.find(x=>x.k==k);SEL=[no,k];render();wrapEl.scrollLeft=Math.max(0,di(co.segs[0][0])*PX[ZOOM]-40)}
@@ -447,55 +523,61 @@ document.addEventListener('keydown',e=>{
 });
 // edit dialog
 const dlg=document.getElementById('dlg');
-function openEdit(c,co){
+/* 바깥을 누르면 닫힘(누르기 시작한 곳도 바깥일 때만: 글자를 끌어 고르다 밖에서 놓아도 안 닫히게) */
+let DOWN=null;dlg.addEventListener('pointerdown',e=>{DOWN=e.target});dlg.addEventListener('click',e=>{if(e.target===dlg&&DOWN===dlg)dlg.close()});dlg.addEventListener('close',()=>freshen());
+function openEdit(c,co,draft,why){
   dT.textContent=`${c.no}. ${c.name} ${c.cohorts.length>1?CIRC[co.k-1]+'기':''}`;
-  const segs=JSON.parse(JSON.stringify(co.segs));
+  const segs=JSON.parse(J(draft?draft.segs:co.segs));let mv=draft?draft.m:cohortMethod(c,co.k);
   const draw=()=>{
-    dB.innerHTML=`<div class="muted">${c.site} · ${cohortMethod(c,co.k)} · ${c.place||'장소 미정'} · 기수당 ${perPeople(c)}명 · ${c.owner}</div>`+
+    dB.innerHTML=`<div class="muted">${esc(c.site)} · ${cohortMethod(c,co.k)} · ${esc(c.place||'장소 미정')} · 기수당 ${perPeople(c)}명 · ${esc(c.owner)}</div>`+
     segs.map((g,i)=>`<div class="segline">토막 ${i+1} <input type="date" min="2027-01-01" max="2027-12-31" value="${g[0]}" data-i="${i}" data-j="0"> ~ <input type="date" min="2027-01-01" max="2027-12-31" value="${g[1]}" data-i="${i}" data-j="1"> ${segs.length>1?`<button class="btn" data-del="${i}">빼기</button>`:''}</div>`).join('')+
     `<div style="margin-top:6px"><button class="btn" id="addSeg">토막 더하기</button></div>
-     <div class="segline">방법 <select id="mSel">${['대면','혼합','비대면'].map(m=>`<option ${cohortMethod(c,co.k)==m?'selected':''}>${m}</option>`).join('')}</select> <span class="muted">(이 기수만, 대면 인원 합계에 반영)</span></div>
+     <div class="segline">방법 <select id="mSel">${['대면','혼합','비대면'].map(m=>`<option ${mv==m?'selected':''}>${m}</option>`).join('')}</select> <span class="muted">(이 기수만, 대면 인원 합계에 반영)</span></div>
      <div class="muted">당초계획 날짜: ${co.orig.map(g=>md(g[0])+(g[1]!=g[0]?'~'+md(g[1]):'')).join(' · ')}</div>
      <div class="warnbox" id="dW"></div>`;
+    mSel.onchange=()=>{mv=mSel.value};
     dB.querySelectorAll('input[type=date]').forEach(inp=>inp.onchange=()=>{segs[inp.dataset.i][inp.dataset.j]=inp.value;check()});
     dB.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{segs.splice(+b.dataset.del,1);draw()});
-    document.getElementById('addSeg').onclick=()=>{const l=segs[segs.length-1];const n=ds(Math.min(DAYS-1,di(l[1])+7));segs.push([n,n]);draw()};
+    document.getElementById('addSeg').onclick=()=>{const l=segs[segs.length-1];const n=l&&l[1]?ds(Math.min(DAYS-1,di(l[1])+7)):'';segs.push([n,n]);draw()};
     check();
   };
-  const check=()=>{const bad=badDays(c,{segs});document.getElementById('dW').textContent=segs.some(g=>g[0]>g[1])?'끝날이 시작날보다 앞섭니다':(bad.length?'⚠ '+bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')+'에 걸림':'')};
+  const wrong=()=>segs.some(g=>!g[0]||!g[1])?'날짜를 모두 넣어 주세요':segs.some(g=>g[0]>g[1])?'끝날이 시작날보다 앞섭니다':segs.some(g=>g[0]<'2027-01-01'||g[1]>'2027-12-31')?'2027년 안의 날짜만 넣을 수 있습니다':'';
+  const check=()=>{const w=wrong(),bad=w?[]:badDays(c,{segs});document.getElementById('dW').textContent=why||w||(bad.length?'⚠ '+bad.map(i=>md(ds(i))+(HOL[ds(i)]?' '+HOL[ds(i)]:' 주말')).join(', ')+'에 걸림':'');why=''};
   draw();
   dF.innerHTML=`<button class="btn" id="dOrig">당초계획대로</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   dOrig.onclick=()=>{segs.length=0;co.orig.forEach(g=>segs.push([...g]));draw()};
   dNo.onclick=()=>dlg.close();
-  dOk.onclick=()=>{ if(segs.some(g=>!g[0]||!g[1]||g[0]>g[1])) return;
-    const old=co.segs; const m=document.getElementById('mSel').value;
-    const mChanged=m!=cohortMethod(c,co.k);
-    if(mChanged){c.mOver=c.mOver||{};c.mOver[co.k]=m; API.call('apiMethod',c.no,co.k,m,WHO||'이름 없음').then(r=>VER=r.ver);}
+  dOk.onclick=()=>{ if(wrong()){check();return}
     segs.sort((a,b)=>a[0]<b[0]?-1:1);
-    if(JSON.stringify(segs)!=JSON.stringify(old)){co.segs=segs;save(c,co,old,'날짜 입력');}
+    const old=co.segs,mo=(c.mOver||{})[co.k],typed={segs:JSON.parse(J(segs)),m:mv};
+    /* 저장이 안 되면 적은 날짜 그대로 창을 다시 띄움 */
+    const again=e=>{const t='저장하지 못했습니다. '+e.message;dlg.open?note(t,1):openEdit(c,co,typed,t)};
+    if(mv!=cohortMethod(c,co.k)){(c.mOver=c.mOver||{})[co.k]=mv;queue(()=>API.call('apiMethod',c.no,co.k,mv,WHO||'이름 없음'),e=>{if(mo==null)delete c.mOver[co.k];else c.mOver[co.k]=mo;render();again(e)});}
+    if(J(segs)!=J(old)){co.segs=segs;save(c,co,old,'날짜 입력',again);}
     dlg.close();render();};
   dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
 }
 
 // ---------- 2027 담당 지정·현황 ----------
 function teamOf(name){name=(name||'').trim().split(/[\s,·\/]+/)[0];const r=ROSTER.find(x=>x[1]==name);return r?r[0]:''}
-function openAssign(c){
+function openAssign(c,draft,why){
   const vis=visible();
   dT.textContent=`2027 담당 지정 — ${c.no}. ${c.name}`;
   const teams=[...new Set(ROSTER.map(r=>r[0]).concat(COURSES.map(x=>x.team)).filter(Boolean))].sort();
   const ppl=[...new Set(ROSTER.map(r=>r[1]).concat(COURSES.map(x=>x.own27)).filter(Boolean))].sort();
-  dB.innerHTML=`<div class="muted">기존 담당: ${c.owner||'-'}</div>
-   <div class="segline">담당자 <input type="text" id="aOwn" list="dlOwn" value="${c.own27||''}" size="24"><datalist id="dlOwn">${ppl.map(t=>`<option value="${t}">${teamOf(t)}</option>`).join('')}</datalist> <span class="muted">여러 명이면 쉼표로(예: 홍길동, 이몽룡) · 명단에 있는 이름을 고르면 팀이 자동으로 채워집니다</span></div>
-   <div class="segline">담당 팀 <input type="text" id="aTeam" list="dlTeam" value="${c.team||''}" size="14"><datalist id="dlTeam">${teams.map(t=>`<option value="${t}">`).join('')}</datalist></div>
-   ${vis.length>1&&vis.includes(c)?`<label class="segline"><input type="checkbox" id="aAll"> 지금 화면에 보이는 ${vis.length}개 과정 모두 같은 담당으로</label>`:''}`;
+  dB.innerHTML=`<div class="muted">기존 담당: ${esc(c.owner||'-')}</div>
+   <div class="segline">담당자 <input type="text" id="aOwn" list="dlOwn" value="${esc(draft?draft.o:c.own27)}" size="24"><datalist id="dlOwn">${ppl.map(t=>`<option value="${esc(t)}">${esc(teamOf(t))}</option>`).join('')}</datalist> <span class="muted">여러 명이면 쉼표로(예: 홍길동, 이몽룡) · 명단에 있는 이름을 고르면 팀이 자동으로 채워집니다</span></div>
+   <div class="segline">담당 팀 <input type="text" id="aTeam" list="dlTeam" value="${esc(draft?draft.t:c.team)}" size="14"><datalist id="dlTeam">${teams.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+   ${vis.length>1&&vis.includes(c)?`<label class="segline"><input type="checkbox" id="aAll" ${draft&&draft.all?'checked':''}> 지금 화면에 보이는 ${vis.length}개 과정 모두 같은 담당으로</label>`:''}<div class="warnbox">${esc(why)}</div>`;
   aOwn.oninput=()=>{if(aTeam.value)return;const t=teamOf(aOwn.value.trim());if(t)aTeam.value=t};
   dF.innerHTML=`<button class="btn" id="aClr">비우기</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   aClr.onclick=()=>{aTeam.value='';aOwn.value=''};
   dNo.onclick=()=>dlg.close();
   dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean).join(', ');const all=document.getElementById('aAll');
-    const L=all&&all.checked?vis:[c];
-    setSaving('저장 중…');
-    L.forEach(x=>{if(x.team==t&&x.own27==o)return;x.team=t;x.own27=o;saveQ=saveQ.then(()=>API.call('apiAssign',x.no,t,o,WHO||'이름 없음')).then(r=>{VER=r.ver;setSaving('저장됨 '+new Date().toTimeString().slice(0,5))}).catch(e=>setSaving('저장 실패: '+e.message))});
+    const L=all&&all.checked?vis:[c],typed={o:aOwn.value,t:aTeam.value,all:!!(all&&all.checked)};
+    const redraw=()=>{fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty()};
+    L.forEach(x=>{if(x.team==t&&x.own27==o)return;const was=[x.team,x.own27];x.team=t;x.own27=o;
+      queue(()=>API.call('apiAssign',x.no,t,o,WHO||'이름 없음'),e=>{[x.team,x.own27]=was;redraw();const m='저장하지 못했습니다. '+e.message;dlg.open?note(m,1):openAssign(c,typed,m)})});
     dlg.close();fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();};
   dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
 }
@@ -509,30 +591,37 @@ function showDuty(){
   ROSTER.forEach(([t,o])=>{t=t||'(팀 미지정)';by[t]=by[t]||{};by[t][o]=by[t][o]||{c:0,k:0,p:0,days:new Set(),list:[]}});
   const order=[...Object.keys(by)].sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko'));
   const none=COURSES.filter(c=>!c.own27).length;
+  const T0=document.getElementById('rosterT'),keep=T0&&T0.value!==T0.defaultValue?[T0.value,document.activeElement===T0?T0.selectionStart:-1]:null; /* 적던 명단은 남의 수정이 들어와도 그대로 */
   let h=`<div class="muted">2027 담당이 정해지지 않은 과정 <b style="color:var(--warn)">${none}</b>개 · 이름을 누르면 그 사람 과정만, 팀 이름을 누르면 그 팀 과정만 봅니다. 여러 명이 함께 맡은 과정은 사람마다 세고(공동), 팀 합계에는 한 번만 셉니다.</div>
   <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px"><tr style="border-bottom:2px solid var(--line)"><th style="text-align:left">팀 / 담당자</th><th>과정</th><th>기수</th><th>계획인원</th><th title="장기 과정 제외, 운영하는 날 수">운영일</th></tr>`;
   order.forEach(t=>{const ps=by[t];const s=TT[t]||{c:0,k:0,p:0};
-    h+=`<tr style="background:var(--line2);font-weight:800"><td><a href="#" data-dt="${t}">${t}</a></td><td align="center">${s.c}</td><td align="center">${s.k}</td><td align="right">${s.p.toLocaleString()}</td><td></td></tr>`;
+    h+=`<tr style="background:var(--line2);font-weight:800"><td><a href="#" data-dt="${esc(t)}">${esc(t)}</a></td><td align="center">${s.c}</td><td align="center">${s.k}</td><td align="right">${s.p.toLocaleString()}</td><td></td></tr>`;
     Object.keys(ps).sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko')).forEach(o=>{const x=ps[o];
-      h+=`<tr style="border-bottom:1px solid var(--line2)"><td style="padding-left:14px"><a href="#" data-dt="${t}" data-do="${o}">${o}</a></td><td align="center">${x.c}${x.shared?' <small class=muted>(공동 '+x.shared+')</small>':''}</td><td align="center">${x.k}</td><td align="right">${x.p.toLocaleString()}</td><td align="center">${x.days.size||''}</td></tr>`})});
+      h+=`<tr style="border-bottom:1px solid var(--line2)"><td style="padding-left:14px"><a href="#" data-dt="${esc(t)}" data-do="${esc(o)}">${esc(o)}</a></td><td align="center">${x.c}${x.shared?' <small class=muted>(공동 '+x.shared+')</small>':''}</td><td align="center">${x.k}</td><td align="right">${x.p.toLocaleString()}</td><td align="center">${x.days.size||''}</td></tr>`})});
   h+=`</table>
   <h4 style="margin:18px 0 4px">팀·담당자 명단</h4><div class="muted">한 줄에 한 명, "팀 이름" (예: 연수1팀 홍길동). 여기 적은 이름은 담당 지정 때 고를 수 있고, 고르면 팀이 자동으로 채워집니다.</div>
-  <textarea id="rosterT" style="width:100%;height:160px;margin-top:6px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px">${ROSTER.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n')}</textarea>
+  <textarea id="rosterT" style="width:100%;height:160px;margin-top:6px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px">${esc(ROSTER.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n'))}</textarea>
   <div style="text-align:right"><button class="btn" id="rosterS">명단 저장</button></div>`;
-  openSide('2027 담당 현황',h); side.dataset.kind='duty';
+  openSide('2027 담당 현황',h); side.dataset.kind='duty';if(keep){rosterT.value=keep[0];if(keep[1]>=0){rosterT.focus();rosterT.setSelectionRange(keep[1],keep[1])}}
   sideB.querySelectorAll('[data-dt]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const t=a.dataset.dt,o=a.dataset.do;
     const ft=t=='(팀 미지정)'?'-':t; const patch=o==null?{team:ft,own27:''}:{team:o=='(담당 미지정)'&&ft=='-'?'-':(o=='(담당 미지정)'?ft:''),own27:o=='(담당 미지정)'?'-':o};
     setView({F:{...patch,no:null}},{top:0});});
   rosterS.onclick=()=>{const L=rosterT.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/[\s,\t]+/);return m.length>1?[m.slice(0,-1).join(' '),m[m.length-1]]:['',m[0]]});
-    ROSTER=L;fillFilters();setSaving('저장 중…');saveQ=saveQ.then(()=>API.call('apiRoster',L,WHO||'이름 없음')).then(r=>{VER=r.ver;setSaving('명단 저장됨');showDuty()}).catch(e=>setSaving('저장 실패: '+e.message));};
+    const was=ROSTER;ROSTER=L;fillFilters();rosterS.disabled=true;
+    queue(()=>API.call('apiRoster',L,WHO||'이름 없음').then(r=>{const T=document.getElementById('rosterT');if(T){T.defaultValue=T.value;if(side.dataset.kind=='duty')showDuty()}return r}),e=>{ROSTER=was;fillFilters();const b=document.getElementById('rosterS');if(b)b.disabled=false;note('명단을 저장하지 못했습니다. '+e.message,1)})};
 }
 bDuty.onclick=showDuty;
 // side panels
 function openSide(t,html){side.dataset.kind='';sideT.textContent=t;sideB.innerHTML=html;side.style.display='flex'}
 function closeSide(){side.style.display='none'}
-function showWarn(){const W=warnings();openSide(`경고 ${W.length}건`,W.map(w=>`<div class="item">${w.c?`<b>${w.c.no}. ${w.c.name}</b> ${w.c.cohorts.length>1?CIRC[w.co.k-1]:''}<br>`:''}${w.t}</div>`).join('')||'경고 없음')}
-bLog.onclick=async()=>{const r=await API.call('apiLog');openSide('변경 기록 (최근 200건)',r.map(x=>`<div class="item"><b>${x.no}. ${(find(x.no)||{}).name||''}</b> ${x.k?CIRC[x.k-1]||'':''}<br>${x.what}<br><small>${x.at} · ${x.who}</small> ${x.old?`<button class="btn" style="padding:1px 8px;font-size:13px" onclick='undo(${JSON.stringify(x.no)},${x.k},${JSON.stringify(x.old)})'>이 수정 전으로</button>`:''}</div>`).join('')||'기록 없음')};
-function undo(no,k,old){const c=find(no),co=c.cohorts.find(x=>x.k==k);const prev=co.segs;co.segs=JSON.parse(old);render();save(c,co,prev,'되돌림');bLog.onclick()}
+function showWarn(){const W=warnings();openSide(`경고 ${W.length}건`,W.map(w=>`<div class="item">${w.c?`<b>${esc(w.c.no)}. ${esc(w.c.name)}</b> ${w.c.cohorts.length>1?CIRC[w.co.k-1]:''}<br>`:''}${esc(w.t)}</div>`).join('')||'경고 없음')}
+async function showLog(){
+  openSide('변경 기록 (최근 200건)','<div class="gate">불러오는 중…</div>');side.dataset.kind='log';let r;
+  try{r=await API.call('apiLog')}catch(e){if(side.dataset.kind=='log')sideB.innerHTML=`<div class="gate"><b>기록을 불러오지 못했습니다</b>${esc(e.message)}<br><button class="btn" onclick="showLog()">다시 불러오기</button></div>`;return}
+  if(side.dataset.kind!='log'||side.style.display!='flex')return;
+  sideB.innerHTML=r.map(x=>`<div class="item"><b>${x.no?esc(x.no)+'. '+esc((find(x.no)||{}).name):'명단'}</b> ${x.k?CIRC[x.k-1]||'':''}<br>${esc(x.what)}<br><small>${esc(x.at)} · ${esc(x.who)}</small> ${x.old?`<button class="btn" style="padding:1px 8px;font-size:13px" onclick="undo(${esc(J(x.no))},${+x.k},${esc(J(x.old))})">이 수정 전으로</button>`:''}</div>`).join('')||'기록 없음'}
+bLog.onclick=showLog;
+function undo(no,k,old){const c=find(no),co=c&&c.cohorts.find(x=>x.k==k);if(!co)return note('지금은 없는 기수라 되돌릴 수 없습니다.',1);if(J(co.segs)===old)return note('이미 그 날짜입니다.');const prev=co.segs;co.segs=JSON.parse(old);render();save(c,co,prev,'되돌림').then(()=>{if(side.dataset.kind=='log')showLog()})}
 // theme
 const TH=['system','light','dark'];let theme=localStorage.getItem('ysTheme')||'system';
 function applyTheme(){const d=theme=='dark'||(theme=='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';bTheme.title='화면: '+{system:'시스템',light:'밝게',dark:'어둡게'}[theme]}
@@ -552,12 +641,14 @@ bXls.onclick=()=>{
     COURSES.forEach(c=>{const t=monthText(c);rows.push([c.no,c.site,c.cat,c.cat2,c.name,c.cohorts.length,c.hours,c.people,c.method,c.place,c.owner,c.team||'',c.own27||'',...[...Array(12)].map((_,m)=>(t[m+1]||[]).join('\n')),c.note])});
     const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[7,7,7,9,38,6,11,8,16,18,9,10,9,...Array(12).fill(15),30].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:Z'+rows.length};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'일정');XLSX.writeFile(wb,'2027_연간일정_조정판_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.xlsx')};
-  if(window.XLSX) go(); else {const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=go;document.head.appendChild(s)}
+  if(window.XLSX) go(); else {bXls.disabled=true;const get=(u,ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)},done=()=>{bXls.disabled=false;go()};
+    get('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',done,()=>get('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',done,()=>{bXls.disabled=false;note('엑셀을 만드는 도구를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.',1)}))}
 };
 // name
 fWho.value=WHO;fWho.onchange=()=>{WHO=fWho.value.trim();localStorage.setItem('ysWho',WHO)};
 function fitWrap(){const w=document.getElementById('wrap');w.style.height=Math.max(300,innerHeight-w.getBoundingClientRect().top-24)+'px'}
 addEventListener('resize',fitWrap);fitWrap();
+requestAnimationFrame(()=>{document.getElementById('mv').innerHTML=document.getElementById('mv').innerHTML||'<div class="gate">불러오는 중…</div>'});
 load();
 </script>
 </body>
