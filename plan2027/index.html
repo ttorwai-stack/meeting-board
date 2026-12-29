@@ -16,8 +16,10 @@
 [data-theme=dark]{
   --bg:#14181f;--panel:#1c222b;--ink:#e7ebf0;--sub:#9aa5b3;--line:#323b47;--line2:#262e38;
   --head:#0e1218;--headink:#e7ebf0;--we:#20262f;--hol:#3a2224;--holink:#ff8a8a;
-  --face:#5d8de0;--non:#d97aa8;--mix:#8fae5a;--ext:#d6a443;--long:#46638f;
+  --face:#5d8de0;--non:#d97aa8;--mix:#7d9a4a;--ext:#c9932b;--long:#46638f;
 }
+/* 어두운 화면: 색을 안 정한 주소 글자(담당 현황)가 짙은 파랑이라 안 보이던 것, 날짜 칸 달력 그림 */
+[data-theme=dark] a{color:#9cc0ff}[data-theme=dark] :is(input,select){color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Pretendard,'맑은 고딕',sans-serif;font-size:15px}
 button,select,input{font:inherit;color:inherit}
