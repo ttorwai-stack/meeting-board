@@ -453,8 +453,8 @@ function askLogin({ rename = false } = {}){
 async function needLogin(){
   if (loginOpen || kickedOut) return;
   try { localStorage.removeItem('mb_id_' + ROOM); } catch(e){}
-  const id = await askLogin();
-  if (id){ resetData(); pending = []; poll(); }
+  const prev = UID, id = await askLogin();
+  if (id){ resetData(); pending = []; if (id.uid !== prev) loadTyp(); poll(); }
 }
 function showKicked(){
   if (kickedOut) return;
@@ -566,7 +566,7 @@ function mountMain(){
   $('#rename').onclick = async () => {
     const prev = UID, id = await askLogin({ rename:true });
     if (!id) return;
-    if (id.uid !== prev){ resetData(); poll(); } else { send('chat', { text:'' }); }
+    if (id.uid !== prev){ resetData(); loadTyp(); poll(); } else { send('chat', { text:'' }); }
     toast('대화명이 바뀌었어요');
   };
   $('#padd').onclick = addPlace;
@@ -578,8 +578,21 @@ function mountMain(){
   $('#cal').onclick = onCalClick;
   $('#places').onclick = onPlaceClick;
   $('#agenda').onclick = onListClick;
+  TYPB.forEach(id => $('#' + id).addEventListener('input', keepTyp)); loadTyp();
   setOnline(true);
 }
+
+/* 적다 만 글(장소·안건·대화)은 화면을 닫았다 다시 열어도 이어서 쓸 수 있게 이 기기에 둔다. 보내면 지운다 */
+const TYPB = ['pn', 'pd', 'an', 'ad', 'ci'], typKey = () => 'mb_typ_' + ROOM + '_' + UID;
+function keepTyp(){
+  const o = {}; TYPB.forEach(id => { const v = $('#' + id).value; if (v.trim()) o[id] = v; });
+  try { Object.keys(o).length ? localStorage.setItem(typKey(), JSON.stringify(o)) : localStorage.removeItem(typKey()); } catch(e){}
+}
+function loadTyp(){ let o = {}; try { o = JSON.parse(ls.get(typKey())) || {}; } catch(e){} TYPB.forEach(id => { $('#' + id).value = o[id] || ''; }); }
+/* 창에 고친 것이 남은 채로 화면을 닫으면 먼저 묻는다 */
+window.addEventListener('beforeunload', e => {
+  if ([...document.querySelectorAll('.ov')].some(o => o.dirty && o.dirty())){ e.preventDefault(); e.returnValue = ''; }
+});
 
 let curTab = 'cal', unreadBase = 0;
 function setTab(t){
@@ -627,16 +640,16 @@ function addPlace(){
   const id = 'p' + rid(6);
   send('place', { id, name:n, note:$('#pd').value.trim() });
   send('vote', { target:id, v:1 });
-  $('#pn').value = ''; $('#pd').value = '';
+  $('#pn').value = ''; $('#pd').value = ''; keepTyp();
 }
 function addAgenda(){
   const t = $('#an').value.trim(); if (!t) return;
   send('agenda', { id:'a' + rid(6), title:t, detail:$('#ad').value.trim() });
-  $('#an').value = ''; $('#ad').value = '';
+  $('#an').value = ''; $('#ad').value = ''; keepTyp();
 }
 function sendChat(){
   const v = $('#ci').value.trim(); if (!v) return;
-  send('chat', { text:v }); $('#ci').value = ''; scrollChat(true);
+  send('chat', { text:v }); $('#ci').value = ''; keepTyp(); scrollChat(true);
 }
 function onListClick(e){   // 안건 목록
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -653,6 +666,7 @@ function onPlaceClick(e){
   else if (act==='rs'){ openReasons.has(id) ? openReasons.delete(id) : openReasons.add(id); renderPlaces(); }
   else if (act==='del'){ if (confirm('이 장소 제안을 삭제할까요?')) send('del', { target:id }); }
 }
+const RSN = {};   // 쓰다 만 사유(장소·추천/비추마다). 창을 닫았다 다시 열면 이어서 쓴다
 function askReason(id, dir){
   const pl = S.places[id]; if (!pl) return;
   const t = tally(id), same = t.my === dir;
@@ -662,13 +676,17 @@ function askReason(id, dir){
     <textarea id="rsn" maxlength="200" placeholder="${dir===1?'예) 주차가 편하고 접근성이 좋아요':'예) 대중교통으로 가기 불편해요'}"></textarea>
     <div class="mb">${same ? '<button class="btn" id="rcancelv" style="margin-right:auto">내 투표 취소</button>' : ''}<button class="btn" id="rno">닫기</button><button class="btn pri" id="rok">저장</button></div></div>`;
   document.body.appendChild(ov);
-  $('#rsn').value = same ? t.myReason : '';
+  const key = id + dir, was = same ? t.myReason || '' : '';
+  $('#rsn').value = RSN[key] || was;
   setTimeout(() => { const el = $('#rsn'); el && el.focus(); }, 50);
-  const close = () => ov.remove();
+  const mine = () => $('#rsn', ov).value.trim();
+  ov.dirty = () => !!mine() && mine() !== was;
+  const close = () => { if (ov.dirty()) RSN[key] = mine(); else delete RSN[key]; ov.remove(); };
+  const done = () => { delete RSN[key]; ov.remove(); };
   $('#rno').onclick = close;
   closable(ov, close);
-  $('#rok').onclick = () => { send('vote', { target:id, v:dir, reason:$('#rsn').value.trim() }); close(); };
-  if (same) $('#rcancelv').onclick = () => { send('vote', { target:id, v:0 }); close(); };
+  $('#rok').onclick = () => { send('vote', { target:id, v:dir, reason:mine() }); done(); };
+  if (same) $('#rcancelv').onclick = () => { send('vote', { target:id, v:0 }); done(); };
 }
 
 /* 달력 */
@@ -890,6 +908,7 @@ function renderSummary(){
   $('#sumout').innerHTML = s ? `<div class="muted" style="margin-bottom:5px">${new Date(s.ts).toLocaleString('ko-KR')} 기준</div><div class="sumbox">${mdLite(s.text)}</div>` : '';
 }
 /* ---------- 관리 (방장 전용) ---------- */
+let SUMTXT = '';   // 붙여넣고 아직 올리지 않은 요약. 창을 닫았다 다시 열면 그대로 나온다
 async function openAdmin(){
   if (S.hostUid !== UID) return;
   const ov = document.createElement('div'); ov.className = 'ov';
@@ -917,7 +936,11 @@ async function openAdmin(){
     <details><summary class="muted">요약에 넘어가는 원문</summary><textarea id="rawtxt" readonly></textarea></details>
   </div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const cur = () => JSON.stringify([$('#ed-t', ov).value.trim(), $('#ed-s', ov).value, $('#ed-e', ov).value]);
+  let was = cur();
+  $('#manual').value = SUMTXT; $('#manual').oninput = e => { SUMTXT = e.target.value; };
+  ov.dirty = () => cur() !== was || !!SUMTXT.trim();
+  const close = () => { if (cur() !== was && !confirm('고친 회의 설정을 아직 저장하지 않았어요. 저장하지 않고 닫을까요?')) return; ov.remove(); };
   $('#adx').onclick = close;
   closable(ov, close);
   $('#rawtxt').value = SUM_PROMPT + '\n\n' + summaryPayload();
@@ -927,12 +950,12 @@ async function openAdmin(){
     if (!s || !e || e < s) return toast('후보 기간을 확인해 주세요');
     if ((parseD(e) - parseD(s)) / 864e5 > 120) return toast('후보 기간은 최대 120일까지예요');
     toast('저장하는 중이에요…');
-    send('roomedit', { title, start:s, end:e }, '회의 설정을 저장했어요');
+    send('roomedit', { title, start:s, end:e }, '회의 설정을 저장했어요'); was = cur();
   };
   $('#cpsum').onclick = () => copyText(SUM_PROMPT + '\n\n' + summaryPayload());
   $('#postsum').onclick = () => {
     const v = $('#manual').value.trim(); if (!v) return toast('올릴 요약을 붙여넣어 주세요');
-    toast('올리는 중이에요…'); send('summary', { text:v.slice(0,9000) }, '요약을 올렸어요'); $('#manual').value = '';
+    toast('올리는 중이에요…'); send('summary', { text:v.slice(0,9000) }, '요약을 올렸어요'); $('#manual').value = SUMTXT = '';
   };
 
   const armed = {};

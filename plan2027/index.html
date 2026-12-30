@@ -507,7 +507,7 @@ function stepSel(dir,byCourse){const L=L_VIS;if(!L.length)return;let s=selCo();
 document.addEventListener('keydown',e=>{
   if(e.isComposing)return;
   const tag=(e.target.tagName||'').toLowerCase(),typing=tag=='input'||tag=='textarea'||tag=='select';
-  if(dlg.open){ if(e.key=='Enter'&&tag!='textarea'&&tag!='button'&&!e.shiftKey){e.preventDefault();const ok=document.getElementById('dOk');ok&&ok.click();} return; }
+  if(dlg.open){ if(e.key=='Escape'){e.preventDefault();dlgOut();return} if(e.key=='Enter'&&tag!='textarea'&&tag!='button'&&!e.shiftKey){e.preventDefault();const ok=document.getElementById('dOk');ok&&ok.click();} return; }
   if(typing){ if(e.key=='Escape'||(e.key=='Enter'&&tag=='input'))e.target.blur(); return; }
   if(e.key=='Escape'){ if(side.style.display=='flex')closeSide(); else if(SEL){SEL=null;render()} else back(); return }
   if(e.altKey&&(e.key=='ArrowLeft'||e.key=='Backspace')){e.preventDefault();back();return}
@@ -526,7 +526,14 @@ document.addEventListener('keydown',e=>{
 // edit dialog
 const dlg=document.getElementById('dlg');
 /* 바깥을 누르면 닫힘(누르기 시작한 곳도 바깥일 때만: 글자를 끌어 고르다 밖에서 놓아도 안 닫히게) */
-let DOWN=null;dlg.addEventListener('pointerdown',e=>{DOWN=e.target});dlg.addEventListener('click',e=>{if(e.target===dlg&&DOWN===dlg)dlg.close()});dlg.addEventListener('close',()=>freshen());
+let DOWN=null;dlg.addEventListener('pointerdown',e=>{DOWN=e.target});dlg.addEventListener('click',e=>{if(e.target===dlg&&DOWN===dlg)dlgOut()});dlg.addEventListener('close',()=>freshen());
+/* 고친 것이 있는데 저장하지 않고 닫으면(바깥·Esc·닫기) 말없이 사라지던 것 → 고친 것이 있을 때만 먼저 물음. SG0 = 창을 연 때의 값 */
+let SG0='';const dlgSig=()=>J([...dB.querySelectorAll('input,select')].map(x=>x.type=='checkbox'?x.checked:x.value)),dlgNew=()=>dlg.open&&dlgSig()!==SG0;
+function dlgOut(){if(dlgNew()&&!confirm('고친 내용을 아직 저장하지 않았습니다. 저장하지 않고 닫을까요?'))return false;dlg.close();return true}
+dlg.addEventListener('cancel',e=>{e.preventDefault();dlgOut()});
+/* 적다 만 담당자 명단: 다른 판([경고]·[변경 기록])을 열어도 남겨 둠 */
+let ROSD=null;const rosNew=()=>{const T=document.getElementById('rosterT');return T?T.value!==T.defaultValue:!!ROSD};
+addEventListener('beforeunload',e=>{if(PEND>0||dlgNew()||rosNew()){e.preventDefault();e.returnValue=''}});
 function openEdit(c,co,draft,why){
   dT.textContent=`${c.no}. ${c.name} ${c.cohorts.length>1?CIRC[co.k-1]+'기':''}`;
   const segs=JSON.parse(J(draft?draft.segs:co.segs));let mv=draft?draft.m:cohortMethod(c,co.k);
@@ -548,7 +555,7 @@ function openEdit(c,co,draft,why){
   draw();
   dF.innerHTML=`<button class="btn" id="dOrig">당초계획대로</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   dOrig.onclick=()=>{segs.length=0;co.orig.forEach(g=>segs.push([...g]));draw()};
-  dNo.onclick=()=>dlg.close();
+  dNo.onclick=dlgOut;
   dOk.onclick=()=>{ if(wrong()){check();return}
     segs.sort((a,b)=>a[0]<b[0]?-1:1);
     const old=co.segs,mo=(c.mOver||{})[co.k],typed={segs:JSON.parse(J(segs)),m:mv};
@@ -557,7 +564,7 @@ function openEdit(c,co,draft,why){
     if(mv!=cohortMethod(c,co.k)){(c.mOver=c.mOver||{})[co.k]=mv;queue(()=>API.call('apiMethod',c.no,co.k,mv,WHO||'이름 없음'),e=>{if(mo==null)delete c.mOver[co.k];else c.mOver[co.k]=mo;render();again(e)});}
     if(J(segs)!=J(old)){co.segs=segs;save(c,co,old,'날짜 입력',again);}
     dlg.close();render();};
-  dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
+  SG0=draft?'':dlgSig();dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
 }
 
 // ---------- 2027 담당 지정·현황 ----------
@@ -574,14 +581,14 @@ function openAssign(c,draft,why){
   aOwn.oninput=()=>{if(aTeam.value)return;const t=teamOf(aOwn.value.trim());if(t)aTeam.value=t};
   dF.innerHTML=`<button class="btn" id="aClr">비우기</button><span style="flex:1"></span><button class="btn" id="dNo">닫기</button><button class="btn" id="dOk" style="background:var(--head);color:var(--headink)">저장</button>`;
   aClr.onclick=()=>{aTeam.value='';aOwn.value=''};
-  dNo.onclick=()=>dlg.close();
+  dNo.onclick=dlgOut;
   dOk.onclick=()=>{const t=aTeam.value.trim(),o=aOwn.value.split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean).join(', ');const all=document.getElementById('aAll');
     const L=all&&all.checked?vis:[c],typed={o:aOwn.value,t:aTeam.value,all:!!(all&&all.checked)};
     const redraw=()=>{fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty()};
     L.forEach(x=>{if(x.team==t&&x.own27==o)return;const was=[x.team,x.own27];x.team=t;x.own27=o;
       queue(()=>API.call('apiAssign',x.no,t,o,WHO||'이름 없음'),e=>{[x.team,x.own27]=was;redraw();const m='저장하지 못했습니다. '+e.message;dlg.open?note(m,1):openAssign(c,typed,m)})});
     dlg.close();fillFilters();render();if(side.style.display=='flex'&&side.dataset.kind=='duty')showDuty();};
-  dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
+  SG0=draft?'':dlgSig();dlg.showModal();{const f=dB.querySelector('input:not([type=checkbox]),select');if(f){f.focus();}}
 }
 function showDuty(){
   const by={};const tot={c:0,k:0,p:0};
@@ -593,7 +600,7 @@ function showDuty(){
   ROSTER.forEach(([t,o])=>{t=t||'(팀 미지정)';by[t]=by[t]||{};by[t][o]=by[t][o]||{c:0,k:0,p:0,days:new Set(),list:[]}});
   const order=[...Object.keys(by)].sort((a,b)=>(a[0]=='('?1:0)-(b[0]=='('?1:0)||a.localeCompare(b,'ko'));
   const none=COURSES.filter(c=>!c.own27).length;
-  const T0=document.getElementById('rosterT'),keep=T0&&T0.value!==T0.defaultValue?[T0.value,document.activeElement===T0?T0.selectionStart:-1]:null; /* 적던 명단은 남의 수정이 들어와도 그대로 */
+  const T0=document.getElementById('rosterT'),keep=T0?(T0.value!==T0.defaultValue?[T0.value,document.activeElement===T0?T0.selectionStart:-1]:null):ROSD; /* 적던 명단은 남의 수정이 들어와도 그대로 */
   let h=`<div class="muted">2027 담당이 정해지지 않은 과정 <b style="color:var(--warn)">${none}</b>개 · 이름을 누르면 그 사람 과정만, 팀 이름을 누르면 그 팀 과정만 봅니다. 여러 명이 함께 맡은 과정은 사람마다 세고(공동), 팀 합계에는 한 번만 셉니다.</div>
   <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px"><tr style="border-bottom:2px solid var(--line)"><th style="text-align:left">팀 / 담당자</th><th>과정</th><th>기수</th><th>계획인원</th><th title="장기 과정 제외, 운영하는 날 수">운영일</th></tr>`;
   order.forEach(t=>{const ps=by[t];const s=TT[t]||{c:0,k:0,p:0};
@@ -604,17 +611,17 @@ function showDuty(){
   <h4 style="margin:18px 0 4px">팀·담당자 명단</h4><div class="muted">한 줄에 한 명, "팀 이름" (예: 연수1팀 홍길동). 여기 적은 이름은 담당 지정 때 고를 수 있고, 고르면 팀이 자동으로 채워집니다.</div>
   <textarea id="rosterT" style="width:100%;height:160px;margin-top:6px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px">${esc(ROSTER.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n'))}</textarea>
   <div style="text-align:right"><button class="btn" id="rosterS">명단 저장</button></div>`;
-  openSide('2027 담당 현황',h); side.dataset.kind='duty';if(keep){rosterT.value=keep[0];if(keep[1]>=0){rosterT.focus();rosterT.setSelectionRange(keep[1],keep[1])}}
+  openSide('2027 담당 현황',h); side.dataset.kind='duty';ROSD=null;if(keep){rosterT.value=keep[0];if(keep[1]>=0){rosterT.focus();rosterT.setSelectionRange(keep[1],keep[1])}}
   sideB.querySelectorAll('[data-dt]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const t=a.dataset.dt,o=a.dataset.do;
     const ft=t=='(팀 미지정)'?'-':t; const patch=o==null?{team:ft,own27:''}:{team:o=='(담당 미지정)'&&ft=='-'?'-':(o=='(담당 미지정)'?ft:''),own27:o=='(담당 미지정)'?'-':o};
     setView({F:{...patch,no:null}},{top:0});});
   rosterS.onclick=()=>{const L=rosterT.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/[\s,\t]+/);return m.length>1?[m.slice(0,-1).join(' '),m[m.length-1]]:['',m[0]]});
-    const was=ROSTER;ROSTER=L;fillFilters();rosterS.disabled=true;
-    queue(()=>API.call('apiRoster',L,WHO||'이름 없음').then(r=>{const T=document.getElementById('rosterT');if(T){T.defaultValue=T.value;if(side.dataset.kind=='duty')showDuty()}return r}),e=>{ROSTER=was;fillFilters();const b=document.getElementById('rosterS');if(b)b.disabled=false;note('명단을 저장하지 못했습니다. '+e.message,1)})};
+    const was=ROSTER,sent=rosterT.value;ROSTER=L;fillFilters();rosterS.disabled=true;
+    queue(()=>API.call('apiRoster',L,WHO||'이름 없음').then(r=>{const T=document.getElementById('rosterT');if(T){T.defaultValue=sent;if(side.dataset.kind=='duty')showDuty()}else if(ROSD&&ROSD[0]===sent)ROSD=null;return r}),e=>{ROSTER=was;fillFilters();const b=document.getElementById('rosterS');if(b)b.disabled=false;note('명단을 저장하지 못했습니다. '+e.message,1)})};
 }
 bDuty.onclick=showDuty;
 // side panels
-function openSide(t,html){side.dataset.kind='';sideT.textContent=t;sideB.innerHTML=html;side.style.display='flex'}
+function openSide(t,html){if(document.getElementById('rosterT'))ROSD=rosNew()?[rosterT.value,-1]:null;side.dataset.kind='';sideT.textContent=t;sideB.innerHTML=html;side.style.display='flex'}
 function closeSide(){side.style.display='none'}
 function showWarn(){const W=warnings();openSide(`경고 ${W.length}건`,W.map(w=>`<div class="item">${w.c?`<b>${esc(w.c.no)}. ${esc(w.c.name)}</b> ${w.c.cohorts.length>1?CIRC[w.co.k-1]:''}<br>`:''}${esc(w.t)}</div>`).join('')||'경고 없음')}
 async function showLog(){
